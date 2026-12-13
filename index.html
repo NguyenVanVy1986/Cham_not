@@ -391,14 +391,19 @@ function boxesAB(){const a=box(zpos());let b=box(zpos()%5+1,a[0].f);if(b.some(o=
 function lineSeq(){const[a,b]=boxesAB();return[...a,...b.slice().reverse()]}
 
 /* ---------- audio ---------- */
-let A=null,MG=null;const PB=new Map();
+let A=null,MG=null,RB=null;const PB=new Map(),BL=[];
 function ac(){if(!A){A=new(window.AudioContext||window.webkitAudioContext)();MG=A.createGain();MG.gain.value=0.9;MG.connect(A.destination)}if(A.state!=='running')A.resume();return A}
 function pbuf(m){if(PB.has(m))return PB.get(m);const y=DSP.pluck(440*2**((m-69)/12),A.sampleRate,m<52?2.4:1.8,{seed:m*31+7,bright:m<52?0.35:0.5,decay:0.997});const b=A.createBuffer(1,y.length,A.sampleRate);b.getChannelData(0).set(y);PB.set(m,b);return b}
-function tone(m,when,g,len){const s=A.createBufferSource(),n=A.createGain();s.buffer=pbuf(m);n.gain.setValueAtTime(g,when);if(len){n.gain.setValueAtTime(g,when+len);n.gain.linearRampToValueAtTime(0,when+len+0.08);s.stop(when+len+0.1)}s.connect(n);n.connect(MG);s.start(when)}
-function click(when,acc){const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.3:0.16,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(MG);o.start(when);o.stop(when+0.06)}
+function tone(m,when,g,len,bus){const s=A.createBufferSource(),n=A.createGain();s.buffer=pbuf(m);n.gain.setValueAtTime(g,when);if(len){n.gain.setValueAtTime(g,when+len);n.gain.linearRampToValueAtTime(0,when+len+0.08);s.stop(when+len+0.1)}s.connect(n);n.connect(bus||MG);s.start(when)}
+function click(when,acc,bus){BL.push({hi:1,t:when});const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.3:0.16,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(bus||MG);o.start(when);o.stop(when+0.06)}
 const voicing=c=>c.tones.map(pc=>52+((pc-4)%12+12)%12).sort((a,b)=>a-b);
 const bassM=pc=>40+((pc-4)%12+12)%12;
-function play(m){ac();tone(m,A.currentTime+0.01,0.7,1.2)}
+function play(m){ac();const t=A.currentTime+0.01;BL.push({pc:m%12,t,until:t+1.4});tone(m,t,0.7,1.2)}
+/* tiếng app tự phát (tiếng click, nốt bấm thử) lọt vào micro thì bỏ qua */
+function isBleed(e){
+ while(BL.length&&BL[0].t<e.t-3)BL.shift();
+ return BL.some(b=>b.hi?(e.midi>=82&&e.t>b.t-0.06&&e.t<b.t+0.15):(((e.midi%12)+12)%12===b.pc&&e.t>b.t-0.06&&e.t<b.until));
+}
 
 /* ---------- grading ---------- */
 function newGrade(start,maxOcc){
@@ -446,11 +451,25 @@ function dots(){
   else{if(tg.includes(pc))r=pc===c.root?'root':'tgt';else if(c.tones.includes(pc))r='ghost'}
   if(r)out.push({s,f,midi,pc,r});
  }
- if(d.mode==='seq'){const k=run&&run.G&&run.cur!=null?(run.G.seq[run.cur]||0):0,np=tg[k%tg.length];out.forEach(o=>{if(o.pc===np&&o.r!=='ghost')o.next=1})}
+ if(d.mode==='seq'){const k=run&&run.G&&run.cur!=null?(run.G.seq[run.cur]||0):0,np=tg[k%tg.length],o=pickNx(out.filter(o=>o.pc===np&&o.r!=='ghost'),k,tg.length);if(o)o.next=1}
  return {out,ref:c.root};
 }
+/* chọn MỘT vị trí gợi ý cho nốt kế tiếp, gần tay nhất, giữ nguyên cho tới khi đánh đúng */
+function pickNx(cs,k,tgLen){
+ if(!cs.length)return null;
+ const key=run&&run.cur!=null?run.cur+'.'+k:null;
+ if(key&&run.nx&&run.nx.key===key){const c=cs.find(o=>o.s===run.nx.s&&o.f===run.nx.f);if(c)return c}
+ const p=run&&run.nx;let best=null,bs=1e9;
+ cs.forEach(o=>{let sc;
+  if(!p)sc=o.f+(o.s<3?8:0)+(o.f===0?1:0);
+  else{const n=tgLen||1,up=k%n!==0;sc=0.7*Math.abs(o.f-p.f)+0.25*Math.abs(o.midi-p.midi)+(up&&o.midi<=p.midi?5:0)+(!up&&k>0&&o.midi>p.midi?3:0)+(o.f===0?0.5:0)}
+  if(sc<bs){bs=sc;best=o}});
+ if(key)run.nx={key,s:best.s,f:best.f,midi:best.midi};
+ return best;
+}
+let shown=[];
 function drawBoard(){
- const {out,ref}=dots();let h=BASE;
+ const {out,ref}=dots();shown=out;let h=BASE;
  out.forEach(o=>{const[fill,txt]=COL[o.r],x=fx(o.f),y=sy(o.s);
   if(o.r==='ghost'){h+=`<circle cx="${x}" cy="${y}" r="4" fill="${fill}" opacity=".35"/>`;return}
   h+=`<g data-m="${o.midi}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="12" fill="${fill}" stroke="${o.r==='sc'?'#f4e9d8':'none'}" stroke-width="1.5"/>`;
@@ -460,9 +479,13 @@ function drawBoard(){
  $('#fb').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#fb').innerHTML=h;
 }
 function flash(midi,cls){
- const g=$('#flash');if(!g)return;let h='';
- for(let s=0;s<6;s++){const f=midi-OPEN[s];if(f>=0&&f<=FR)h+=`<circle class="fl" cx="${fx(f)}" cy="${sy(s)}" r="17" fill="none" stroke="${cls==='ok'?'#14b86e':cls==='off'?'#f2a900':cls==='bad'?'#e5383b':'#f4e9d8'}" stroke-width="5"/>`}
- g.innerHTML=h;
+ const g=$('#flash');if(!g||!run||!cls)return;
+ /* chỉ khoanh MỘT chỗ: ưu tiên chấm đang hiện cùng cao độ, không thì chỗ gần vùng đang tập */
+ const ps=[];for(let s=0;s<6;s++){const f=midi-OPEN[s];if(f>=0&&f<=FR)ps.push({s,f})}
+ if(!ps.length){g.innerHTML='';return}
+ const on=shown.filter(o=>o.midi===midi&&o.r!=='ghost');let p=on.find(o=>o.next)||on[0];
+ if(!p){const[z0,z1]=zrange(),c=run.nx?run.nx.f:(z0+Math.min(z1,z0+4))/2;p=ps.reduce((a,b)=>Math.abs(b.f-c)<Math.abs(a.f-c)?b:a)}
+ g.innerHTML=`<circle class="fl" cx="${fx(p.f)}" cy="${sy(p.s)}" r="17" fill="none" stroke="${cls==='ok'?'#14b86e':cls==='off'?'#f2a900':'#e5383b'}" stroke-width="5"/>`;
 }
 function legend(){
  const d=drill(),L={root:'nốt gốc',tgt:'nốt cần đánh',ct:'nốt hợp âm',sc:'nốt trong thang',a:'thế đang chọn',b:'thế kế tiếp'};
@@ -495,6 +518,7 @@ function startRun(){
  ac();const cs=chords(),spb=60/S.bpm,bpc=+S.bpc,d=drill();
  cs.forEach(c=>{voicing(c).forEach(pbuf);pbuf(bassM(c.root));pbuf(bassM(c.fifth))});
  const loops=S.loops==='inf'||d.mode==='line'?Infinity:+S.loops,count=4,t0=A.currentTime+0.3,start=t0+count*spb;
+ RB=A.createGain();RB.connect(MG);
  run={cs,spb,bpc,dur:bpc*spb,count,start,maxOcc:loops*cs.length,nb:-count,nt:t0,cur:null};
  run.G=newGrade(start,run.maxOcc);
  run.timer=setInterval(tick,25);tick();
@@ -507,15 +531,15 @@ function tick(){
  if(R.maxOcc!==Infinity&&A.currentTime>R.start+R.maxOcc*R.dur+0.4)finish();
 }
 function sched(b,when){
- const R=run;if(b<0){click(when,b===-R.count);return}
+ const R=run;if(b<0){click(when,b===-R.count,RB);return}
  const occ=Math.floor(b/R.bpc),bi=b%R.bpc;if(occ>=R.maxOcc)return;
  const c=R.cs[occ%R.cs.length];
- if(S.click==='1')click(when,bi===0);
+ if(S.click==='1')click(when,bi===0,RB);
  if(S.back==='off')return;
  const vol=S.back==='spk'?0.22:0.6,v=voicing(c),half=Math.min(R.bpc,2)*R.spb;
- if(bi===0){tone(bassM(c.root),when,vol*0.9,half);v.forEach((m,i)=>tone(m,when+0.012+i*0.024,vol*0.3,R.dur-0.05))}
- else if(bi%2===0){tone(bassM(c.fifth),when,vol*0.7,half)}
- else v.slice(-3).forEach((m,i)=>tone(m,when+i*0.015,vol*0.14,R.spb*0.9));
+ if(bi===0){tone(bassM(c.root),when,vol*0.9,half,RB);v.forEach((m,i)=>tone(m,when+0.012+i*0.024,vol*0.3,R.dur-0.05,RB))}
+ else if(bi%2===0){tone(bassM(c.fifth),when,vol*0.7,half,RB)}
+ else v.slice(-3).forEach((m,i)=>tone(m,when+i*0.015,vol*0.14,R.spb*0.9,RB));
 }
 function frame(){
  requestAnimationFrame(frame);
@@ -526,14 +550,16 @@ function frame(){
  beats(R.bpc,Math.floor((rel%R.dur)/R.spb));
 }
 requestAnimationFrame(frame);
-function stopRun(){if(!run)return;clearInterval(run.timer);const G=run.G;run=null;$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
+function stopRun(){if(!run)return;clearInterval(run.timer);const G=run.G;run=null;
+ if(RB){const b=RB;RB=null;b.gain.setTargetAtTime(0,A.currentTime,0.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}
+ const fl=$('#flash');if(fl)fl.innerHTML='';$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
 function finish(){const G=stopRun();if(G)result(G,$('#result'),true)}
 function lock(on){['prog','key','drill','bpm','bpc','loops','zone','back'].forEach(id=>$('#'+id).disabled=on)}
 function score(){const G=run&&run.G;if(!G||!G.st.n){$('#sc').textContent='–';$('#scd').textContent=mic?'chưa có nốt':'chưa bật micro';return}
  $('#sc').textContent=Math.round(G.st.hit/G.st.n*100)+'%';$('#scd').textContent=`${G.st.hit}/${G.st.n} nốt đúng`+(G.st.off?`, ${G.st.off} lệch tông`:'')}
 function onNote(e){
  if(run&&run.G){
-  const g=grade(run.G,e);if(!g)return flash(e.midi,'');
+  const g=grade(run.G,e);if(!g)return;
   const cls=g.ok?(g.off?'off':'ok'):'bad';if(g.ok&&(run.G.d.mode==='seq'||run.G.d.mode==='line'))drawBoard();flash(e.midi,cls);
   const lg=$('#log');if(lg.querySelector('em'))lg.innerHTML='';
   const sp=document.createElement('span');sp.className=cls;
@@ -541,7 +567,7 @@ function onNote(e){
   lg.prepend(sp);while(lg.children.length>14)lg.lastChild.remove();
   score();laneState();
   if(run.G.d.mode==='line'&&g.ok&&run.G.li>=run.G.line.length*run.G.passes)finish();
- }else flash(e.midi,'');
+ }
 }
 
 /* ---------- results ---------- */
@@ -567,7 +593,7 @@ async function startMic(){
  if(mic)return true;ac();
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomd');
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:false}});
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back!=='off',noiseSuppression:false,autoGainControl:false}});
   const src=A.createMediaStreamSource(st),an=A.createAnalyser(),z=A.createGain();an.fftSize=2048;z.gain.value=0;src.connect(an);an.connect(z);z.connect(A.destination);
   mic={st,an,buf:new Float32Array(2048),tr:new DSP.Tracker(),smooth:[]};mic.int=setInterval(listen,20);
   $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';
@@ -586,7 +612,7 @@ function listen(){
  const t=A.currentTime-buf.length/sr/2-(A.baseLatency||0);
  const e=mic.tr.push(z,sr/f,t);
  readout(mic.tr.lastR,mic.tr.lastLv);
- if(e)onNote(e);
+ if(e&&!isBleed(e))onNote(e);
 }
 let lastRead=0;
 function readout(r,lv){

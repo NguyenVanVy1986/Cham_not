@@ -1,1 +1,5 @@
-# Cham_not
+# Chạm Nốt
+
+App luyện guitar tiếng Việt: hiện nốt nên đánh trên từng hợp âm, nghe qua micro và chấm đúng sai.
+
+Mở trang: https://nguyenvanvy1986.github.io/cham_not/

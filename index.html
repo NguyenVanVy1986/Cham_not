@@ -59,6 +59,7 @@ label b{color:var(--ink)}
 .lane{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
 .card{background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer}
 .card.on{border-color:var(--acc)}
+.card.up{border-color:var(--acc);border-style:dashed}
 .cn{font-size:24px;font-weight:800;line-height:1.1}
 .cd{font-size:13px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -398,6 +399,8 @@ function tone(m,when,g,len,bus){const s=A.createBufferSource(),n=A.createGain();
 function click(when,acc,bus){BL.push({hi:1,t:when});const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.3:0.16,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(bus||MG);o.start(when);o.stop(when+0.06)}
 const voicing=c=>c.tones.map(pc=>52+((pc-4)%12+12)%12).sort((a,b)=>a-b);
 const bassM=pc=>40+((pc-4)%12+12)%12;
+/* độ trễ loa và micro: hình và chấm điểm khớp với tiếng anh nghe thấy */
+const outLat=()=>A?Math.min(0.4,(A.outputLatency||0)+(A.baseLatency||0)):0;
 function play(m){ac();const t=A.currentTime+0.01;BL.push({pc:m%12,t,until:t+1.4});tone(m,t,0.7,1.2)}
 /* tiếng app tự phát (tiếng click, nốt bấm thử) lọt vào micro thì bỏ qua */
 function isBleed(e){
@@ -521,6 +524,7 @@ function startRun(){
  RB=A.createGain();RB.connect(MG);
  run={cs,spb,bpc,dur:bpc*spb,count,start,maxOcc:loops*cs.length,nb:-count,nt:t0,cur:null};
  run.G=newGrade(start,run.maxOcc);
+ viewCi=0;lane();title();drawBoard();
  run.timer=setInterval(tick,25);tick();
  $('#start').textContent='Dừng';$('#start').classList.add('stop');$('#result').innerHTML='';
  $('#log').innerHTML='<em>Đang đếm nhịp…</em>';score();lock(true);
@@ -543,16 +547,18 @@ function sched(b,when){
 }
 function frame(){
  requestAnimationFrame(frame);
- if(!run||!A)return;const R=run,rel=A.currentTime-R.start;
+ if(!run||!A)return;const R=run,rel=A.currentTime-outLat()-R.start;
  if(rel<0){$('#bTitle').textContent='Chuẩn bị… '+Math.ceil(-rel/R.spb);beats(R.bpc,-1);return}
  const occ=Math.floor(rel/R.dur);if(occ>=R.maxOcc)return;
  if(occ!==R.cur){R.cur=occ;viewCi=occ%R.cs.length;title();drawBoard();laneState()}
- beats(R.bpc,Math.floor((rel%R.dur)/R.spb));
+ const bi=Math.floor((rel%R.dur)/R.spb);beats(R.bpc,bi);
+ const up=bi===R.bpc-1&&occ+1<R.maxOcc&&R.cs.length>1?(occ+1)%R.cs.length:-1;
+ if(up!==R.up){R.up=up;$$('#lane .card').forEach((el,i)=>el.classList.toggle('up',i===up))}
 }
 requestAnimationFrame(frame);
 function stopRun(){if(!run)return;clearInterval(run.timer);const G=run.G;run=null;
  if(RB){const b=RB;RB=null;b.gain.setTargetAtTime(0,A.currentTime,0.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}
- const fl=$('#flash');if(fl)fl.innerHTML='';$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
+ viewCi=0;lane();$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
 function finish(){const G=stopRun();if(G)result(G,$('#result'),true)}
 function lock(on){['prog','key','drill','bpm','bpc','loops','zone','back'].forEach(id=>$('#'+id).disabled=on)}
 function score(){const G=run&&run.G;if(!G||!G.st.n){$('#sc').textContent='–';$('#scd').textContent=mic?'chưa có nốt':'chưa bật micro';return}
@@ -560,7 +566,12 @@ function score(){const G=run&&run.G;if(!G||!G.st.n){$('#sc').textContent='–';$
 function onNote(e){
  if(run&&run.G){
   const g=grade(run.G,e);if(!g)return;
-  const cls=g.ok?(g.off?'off':'ok'):'bad';if(g.ok&&(run.G.d.mode==='seq'||run.G.d.mode==='line'))drawBoard();flash(e.midi,cls);
+  const cls=g.ok?(g.off?'off':'ok'):'bad';
+  if(g.ok&&run.G.d.mode==='seq'){const p=run.nx;let best=null;
+   if(p&&p.midi===e.midi)best={s:p.s,f:p.f};
+   else for(let s=0;s<6;s++){const f=e.midi-OPEN[s];if(f<0||f>FR)continue;const d=p?Math.abs(f-p.f)+0.6*Math.abs(s-p.s):f;if(!best||d<best.d)best={s,f,d}}
+   if(best)run.nx={key:'played',s:best.s,f:best.f,midi:e.midi}}
+  if(g.ok&&(run.G.d.mode==='seq'||run.G.d.mode==='line'))drawBoard();flash(e.midi,cls);
   const lg=$('#log');if(lg.querySelector('em'))lg.innerHTML='';
   const sp=document.createElement('span');sp.className=cls;
   sp.textContent=mname(e.midi)+(g.ok?(g.off?` ${e.cents>0?'+':''}${Math.round(e.cents)}¢`:''):` (cần ${g.exp.slice(0,3).map(p=>pcn(p)).join('/')})`);
@@ -595,7 +606,8 @@ async function startMic(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomd');
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back!=='off',noiseSuppression:false,autoGainControl:false}});
   const src=A.createMediaStreamSource(st),an=A.createAnalyser(),z=A.createGain();an.fftSize=2048;z.gain.value=0;src.connect(an);an.connect(z);z.connect(A.destination);
-  mic={st,an,buf:new Float32Array(2048),tr:new DSP.Tracker(),smooth:[]};mic.int=setInterval(listen,20);
+  let inLat=0.02;try{const ts=st.getAudioTracks()[0].getSettings();if(typeof ts.latency==='number'&&ts.latency>=0&&ts.latency<0.3)inLat=ts.latency}catch(e){}
+  mic={st,an,inLat,buf:new Float32Array(2048),tr:new DSP.Tracker(),smooth:[]};mic.int=setInterval(listen,20);
   $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';
   $('#tmsg').textContent='Gảy một dây buông và chỉnh khóa cho kim vào giữa.';$('#tstart').hidden=true;
   return true;
@@ -609,7 +621,7 @@ async function startMic(){
 function listen(){
  const{an,buf}=mic;an.getFloatTimeDomainData(buf);
  const sr=A.sampleRate,f=sr>30000?2:1,z=DSP.decim(buf,f);
- const t=A.currentTime-buf.length/sr/2-(A.baseLatency||0);
+ const t=A.currentTime-buf.length/sr/2-mic.inLat-outLat();
  const e=mic.tr.push(z,sr/f,t);
  readout(mic.tr.lastR,mic.tr.lastLv);
  if(e&&!isBleed(e))onNote(e);

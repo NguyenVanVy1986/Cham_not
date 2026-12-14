@@ -41,6 +41,9 @@ label b{color:var(--ink)}
 .score b{display:block;font-size:34px;line-height:1;font-weight:800}
 .score small{color:var(--mut);font-size:13px}
 .hint{color:var(--mut);font-size:14px;margin:0 auto 10px}
+.lvlrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:0 auto 6px}.lvlrow[hidden]{display:none}
+.lvl{flex:1;max-width:240px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.tog{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}.tog[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hint.err{color:var(--bad);font-weight:500}
 .board{background:var(--wood);color:var(--bone);padding:12px 0 14px}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
@@ -126,13 +129,15 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label>Giọng<select id="key"></select></label>
 <label>Bài luyện<select id="drill"></select></label>
 <label>Tempo: <b id="bpmv">72</b> nhịp/phút<input type="range" id="bpm" min="40" max="160" step="2"></label>
+<label>Máy gõ nhịp<button type="button" class="tog" id="metro" aria-pressed="false">Chỉ khi tập</button></label>
 </div>
-<div class="wrap"><p class="desc" id="ddesc"></p></div>
+<div class="wrap"><p class="desc" id="pdesc"></p><p class="desc" id="ddesc"></p></div>
 <div class="wrap go">
 <button class="big" id="start">Bắt đầu</button>
 <div class="live"><div class="heard"><span id="hn">–</span><small id="hc">nốt nghe được</small></div><div class="meter" title="Cao độ: trái là non, phải là căng"><i id="needle"></i></div></div>
 <div class="score"><b id="sc">–</b><small id="scd">chưa chấm</small></div>
 </div>
+<div class="wrap lvlrow" id="lvlrow" hidden><span>Mức micro</span><div class="lvl"><i id="lvl"></i></div><small id="lvlmsg"></small></div>
 <p class="wrap hint" id="hint">Nên đeo tai nghe để micro chỉ nghe tiếng đàn. Lần đầu bấm Bắt đầu, trình duyệt sẽ hỏi quyền dùng micro.</p>
 <div class="board"><div class="wrap">
 <div class="bhead"><span id="bTitle"></span><span class="legend" id="legend"></span></div>
@@ -150,7 +155,8 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label>Vùng cần đàn<select id="zone"><option value="all">Cả cần đàn</option><option value="1">Thế 1</option><option value="2">Thế 2</option><option value="3">Thế 3</option><option value="4">Thế 4</option><option value="5">Thế 5</option></select></label>
 <label>Dung sai cao độ: <b id="tolv">30</b> cent<input type="range" id="tol" min="10" max="50" step="5"></label>
 <label>Nhạc nền<select id="back"><option value="hp">Bật, tôi đeo tai nghe</option><option value="spk">Nhỏ, phát qua loa</option><option value="off">Tắt, chỉ đếm nhịp</option></select></label>
-<label>Tiếng đếm nhịp<select id="click"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
+<label>Tiếng gõ nhịp<select id="click"><option value="1">Bật khi tập</option><option value="2">Luôn bật, kể cả khi dừng</option><option value="0">Tắt</option></select></label>
+<label>Độ nhạy micro<select id="sens"><option value="1">Thường (máy tính, micro rời)</option><option value="3">Cao (điện thoại)</option><option value="8">Rất cao (đàn xa máy)</option></select></label>
 <label>Ghi trên nốt<select id="lab"><option value="name">Tên nốt (C D E)</option><option value="solf">Đô Rê Mi</option><option value="deg">Bậc so với hợp âm (1 3 5 b7)</option></select></label>
 </div>
 <p class="note">Bấm vào một thẻ hợp âm để xem nốt của nó trên cần đàn. Chạm vào chấm trên cần đàn để nghe nốt đó.</p>
@@ -338,14 +344,20 @@ const Q={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:
 const DEG={0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',11:'7'};
 const KEYS=[['C',0],['D',2],['E',4],['F',5,1],['G',7],['A',9],['Bb',10,1],['Eb',3,1]];
 const PROGS=[
- {id:'p1',n:'1 – 5 – 6m – 4 (pop ballad quen thuộc)',key:0,ch:[[0,''],[7,''],[9,'m'],[5,'']]},
- {id:'p2',n:'1 – 6m – 4 – 5 (vòng ballad cổ điển)',key:7,ch:[[0,''],[9,'m'],[5,''],[7,'']]},
- {id:'p3',n:'6m – 4 – 1 – 5 (ballad buồn)',key:0,ch:[[9,'m'],[5,''],[0,''],[7,'']]},
- {id:'p4',n:'1maj7 – 6m7 – 2m7 – 5⁷ (màu hợp âm 7)',key:0,ch:[[0,'maj7'],[9,'m7'],[2,'m7'],[7,'7']]},
- {id:'p5',n:'1add9 – 5sus4 – 6m7 – 4maj7 (màu sus, add9)',key:7,ch:[[0,'add9'],[7,'sus4'],[9,'m7'],[5,'maj7']]},
- {id:'p6',n:'2m7 – 5⁷ – 1maj7 (ii – V – I)',key:2,ch:[[2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7']]},
- {id:'p7',n:'Vòng 8 hợp âm kiểu Canon',key:2,ch:[[0,''],[7,''],[9,'m'],[4,'m'],[5,''],[0,''],[5,''],[7,'']]},
- {id:'p8',n:'Vòng giọng thứ 6m – 2m – 5⁷ – 1 – 4 – 7ø – 3⁷ – 6m',key:0,ch:[[9,'m'],[2,'m'],[7,'7'],[0,''],[5,''],[11,'m7b5'],[4,'7'],[9,'m']]}
+ {id:'p1',n:'1 – 5 – 6m – 4 (pop ballad quen thuộc)',key:0,ch:[[0,''],[7,''],[9,'m'],[5,'']],s:'Let It Be (The Beatles), Someone Like You (Adele), No Woman, No Cry (Bob Marley), With or Without You (U2). Rất nhiều bài ballad Việt dùng vòng 4 hợp âm này.'},
+ {id:'p2',n:'1 – 6m – 4 – 5 (vòng ballad cổ điển)',key:7,ch:[[0,''],[9,'m'],[5,''],[7,'']],s:'Perfect (Ed Sheeran, vòng G Em C D), Stand By Me (Ben E. King), Every Breath You Take (The Police).'},
+ {id:'p3',n:'6m – 4 – 1 – 5 (ballad buồn)',key:0,ch:[[9,'m'],[5,''],[0,''],[7,'']],s:'Zombie (The Cranberries), Apologize (OneRepublic), Despacito (Luis Fonsi).'},
+ {id:'p10',n:'1 – 6m – 1 – 6m – 4 – 5 – 1 – 5 (Hallelujah)',key:0,ch:[[0,''],[9,'m'],[0,''],[9,'m'],[5,''],[7,''],[0,''],[7,'']],s:'Hallelujah (Leonard Cohen, bản Jeff Buckley), giọng C.'},
+ {id:'p12',n:'1 – 5 – 2m, 1 – 5 – 4 (Knockin’ on Heaven’s Door)',key:7,ch:[[0,''],[7,''],[2,'m'],[2,'m'],[0,''],[7,''],[5,''],[5,'']],s:'Knockin’ on Heaven’s Door (Bob Dylan), giọng G.'},
+ {id:'p13',n:'1 – 6m – 2m – 5⁷ (vòng thập niên 50)',key:0,ch:[[0,''],[9,'m'],[2,'m'],[7,'7']],s:'Blue Moon, I Got Rhythm. Vòng quay đầu dùng ở đoạn kết của rất nhiều bài ballad.'},
+ {id:'p9',n:'1 – 3 – 4 – 4m (màu buồn của Creep)',key:7,ch:[[0,''],[4,''],[5,''],[5,'m']],s:'Creep (Radiohead), giọng G. Hợp âm 4m mượn từ giọng thứ tạo cảm giác day dứt, hay gặp trong ballad.'},
+ {id:'p4',n:'1maj7 – 6m7 – 2m7 – 5⁷ (màu hợp âm 7)',key:0,ch:[[0,'maj7'],[9,'m7'],[2,'m7'],[7,'7']],s:'Bản màu jazz của vòng 1 – 6m – 2m – 5, nghe sang và mềm hơn, hợp đệm hát ballad chậm.'},
+ {id:'p5',n:'1add9 – 5sus4 – 6m7 – 4maj7 (màu sus, add9)',key:7,ch:[[0,'add9'],[7,'sus4'],[9,'m7'],[5,'maj7']],s:'Bản màu acoustic hiện đại của vòng 1 – 5 – 6m – 4, dùng thay khi đệm các bài ở vòng đầu tiên.'},
+ {id:'p6',n:'2m7 – 5⁷ – 1maj7 (ii – V – I)',key:2,ch:[[2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7']],s:'Autumn Leaves, Fly Me to the Moon. Bước dẫn về chủ âm hay nhất để luyện guide tone.'},
+ {id:'p7',n:'Vòng 8 hợp âm kiểu Canon',key:2,ch:[[0,''],[7,''],[9,'m'],[4,'m'],[5,''],[0,''],[5,''],[7,'']],s:'Canon in D (Pachelbel), Basket Case (Green Day), Graduation (Vitamin C).'},
+ {id:'p11',n:'6m – 5 – 4 – 3 (Andalusia, đi xuống)',key:0,ch:[[9,'m'],[7,''],[5,''],[4,'']],s:'Hit the Road Jack (Ray Charles), Runaway (Del Shannon). Vòng đi xuống, nghe kịch tính.'},
+ {id:'p14',n:'6m – 2m – 3⁷ – 6m (bolero, rumba giọng thứ)',key:0,ch:[[9,'m'],[2,'m'],[4,'7'],[9,'m']],s:'Bésame Mucho. Đây là khung hợp âm của rất nhiều bài bolero và nhạc trữ tình Việt giọng thứ.'},
+ {id:'p8',n:'Vòng giọng thứ 6m – 2m – 5⁷ – 1 – 4 – 7ø – 3⁷ – 6m',key:0,ch:[[9,'m'],[2,'m'],[7,'7'],[0,''],[5,''],[11,'m7b5'],[4,'7'],[9,'m']],s:'Fly Me to the Moon, I Will Survive (Gloria Gaynor), Autumn Leaves.'}
 ];
 const DRILLS=[
  {id:'root',n:'Nốt gốc',mode:'any',t:c=>[c.root],g:'Nghe ra bass, tìm nhanh nốt gốc trên cần',d:'Đánh nốt gốc của hợp âm đang chạy, quãng tám nào cũng được, mỗi phách một nốt.'},
@@ -359,7 +371,7 @@ const DRILLS=[
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name'};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -396,7 +408,7 @@ let A=null,MG=null,RB=null;const PB=new Map(),BL=[];
 function ac(){if(!A){A=new(window.AudioContext||window.webkitAudioContext)();MG=A.createGain();MG.gain.value=0.9;MG.connect(A.destination)}if(A.state!=='running')A.resume();return A}
 function pbuf(m){if(PB.has(m))return PB.get(m);const y=DSP.pluck(440*2**((m-69)/12),A.sampleRate,m<52?2.4:1.8,{seed:m*31+7,bright:m<52?0.35:0.5,decay:0.997});const b=A.createBuffer(1,y.length,A.sampleRate);b.getChannelData(0).set(y);PB.set(m,b);return b}
 function tone(m,when,g,len,bus){const s=A.createBufferSource(),n=A.createGain();s.buffer=pbuf(m);n.gain.setValueAtTime(g,when);if(len){n.gain.setValueAtTime(g,when+len);n.gain.linearRampToValueAtTime(0,when+len+0.08);s.stop(when+len+0.1)}s.connect(n);n.connect(bus||MG);s.start(when)}
-function click(when,acc,bus){BL.push({hi:1,t:when});const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.3:0.16,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(bus||MG);o.start(when);o.stop(when+0.06)}
+function click(when,acc,bus){BL.push({hi:1,t:when});const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.6:0.4,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(bus||MG);o.start(when);o.stop(when+0.06)}
 const voicing=c=>c.tones.map(pc=>52+((pc-4)%12+12)%12).sort((a,b)=>a-b);
 const bassM=pc=>40+((pc-4)%12+12)%12;
 /* độ trễ loa và micro: hình và chấm điểm khớp với tiếng anh nghe thấy */
@@ -438,7 +450,7 @@ const BASE=(()=>{let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"
  for(let s=0;s<6;s++)h+=`<line x1="${X0-30}" x2="${W-4}" y1="${sy(s)}" y2="${sy(s)}" stroke="#e8dcc8" stroke-width="${0.8+s*0.35}" opacity=".75"/>`;
  return h})();
 let viewCi=0;
-const COL={root:['#ff5b2e','#fff'],tgt:['#f4e9d8','#2a1a12'],ct:['#ffc9a8','#2a1a12'],sc:['none','#f4e9d8'],ghost:['#f4e9d8','none'],a:['#f4e9d8','#2a1a12'],b:['#7cc4e8','#10222c']};
+const COL={rref:['#ff5b2e','none'],root:['#ff5b2e','#fff'],tgt:['#f4e9d8','#2a1a12'],ct:['#ffc9a8','#2a1a12'],sc:['none','#f4e9d8'],ghost:['#f4e9d8','none'],a:['#f4e9d8','#2a1a12'],b:['#7cc4e8','#10222c']};
 function dots(){
  const d=drill(),cs=chords(),c=cs[viewCi%cs.length],out=[];
  if(d.mode==='line'){
@@ -451,7 +463,7 @@ function dots(){
  for(let s=0;s<6;s++)for(let f=z0;f<=z1;f++){
   const midi=OPEN[s]+f,pc=midi%12;let r=null;
   if(d.mode==='penta'){if(pc===c.root)r='root';else if(c.tones.includes(pc))r='ct';else if(tg.includes(pc))r='sc'}
-  else{if(tg.includes(pc))r=pc===c.root?'root':'tgt';else if(c.tones.includes(pc))r='ghost'}
+  else{if(tg.includes(pc))r=pc===c.root?'root':'tgt';else if(pc===c.root)r='rref';else if(c.tones.includes(pc))r='ghost'}
   if(r)out.push({s,f,midi,pc,r});
  }
  if(d.mode==='seq'){const k=run&&run.G&&run.cur!=null?(run.G.seq[run.cur]||0):0,np=tg[k%tg.length],o=pickNx(out.filter(o=>o.pc===np&&o.r!=='ghost'),k,tg.length);if(o)o.next=1}
@@ -475,6 +487,7 @@ function drawBoard(){
  const {out,ref}=dots();shown=out;let h=BASE;
  out.forEach(o=>{const[fill,txt]=COL[o.r],x=fx(o.f),y=sy(o.s);
   if(o.r==='ghost'){h+=`<circle cx="${x}" cy="${y}" r="4" fill="${fill}" opacity=".35"/>`;return}
+  if(o.r==='rref'){h+=`<circle cx="${x}" cy="${y}" r="7" fill="${fill}"/>`;return}
   h+=`<g data-m="${o.midi}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="12" fill="${fill}" stroke="${o.r==='sc'?'#f4e9d8':'none'}" stroke-width="1.5"/>`;
   if(o.next)h+=`<circle class="nx" cx="${x}" cy="${y}" r="16" fill="none" stroke="#ff7ab8" stroke-width="4"/>`;
   h+=`<text x="${x}" y="${y}" fill="${txt}">${lab(o.pc,ref)}</text></g>`});
@@ -486,14 +499,16 @@ function flash(midi,cls){
  /* chỉ khoanh MỘT chỗ: ưu tiên chấm đang hiện cùng cao độ, không thì chỗ gần vùng đang tập */
  const ps=[];for(let s=0;s<6;s++){const f=midi-OPEN[s];if(f>=0&&f<=FR)ps.push({s,f})}
  if(!ps.length){g.innerHTML='';return}
- const on=shown.filter(o=>o.midi===midi&&o.r!=='ghost');let p=on.find(o=>o.next)||on[0];
+ const on=shown.filter(o=>o.midi===midi&&o.r!=='ghost'&&o.r!=='rref');let p=on.find(o=>o.next)||on[0];
  if(!p){const[z0,z1]=zrange(),c=run.nx?run.nx.f:(z0+Math.min(z1,z0+4))/2;p=ps.reduce((a,b)=>Math.abs(b.f-c)<Math.abs(a.f-c)?b:a)}
  g.innerHTML=`<circle class="fl" cx="${fx(p.f)}" cy="${sy(p.s)}" r="17" fill="none" stroke="${cls==='ok'?'#14b86e':cls==='off'?'#f2a900':'#e5383b'}" stroke-width="5"/>`;
 }
 function legend(){
  const d=drill(),L={root:'nốt gốc',tgt:'nốt cần đánh',ct:'nốt hợp âm',sc:'nốt trong thang',a:'thế đang chọn',b:'thế kế tiếp'};
  const ks=d.mode==='line'?['a','b']:d.mode==='penta'?['root','ct','sc']:['root','tgt'];
- $('#legend').innerHTML=ks.map(k=>`<span><i style="background:${COL[k][0]==='none'?'transparent':COL[k][0]};border:1.5px solid #f4e9d8"></i>${L[k]}</span>`).join('')+`<span><i style="border:3px solid #ff7ab8"></i>nốt tiếp theo</span>`;
+ let h=ks.map(k=>`<span><i style="background:${COL[k][0]==='none'?'transparent':COL[k][0]};border:1.5px solid #f4e9d8"></i>${L[k]}</span>`).join('');
+ if(d.mode==='seq'||d.mode==='line')h+=`<span><i style="border:3px solid #ff7ab8"></i>nốt tiếp theo</span>`;
+ $('#legend').innerHTML=h;
 }
 
 /* ---------- lane ---------- */
@@ -556,9 +571,23 @@ function frame(){
  if(up!==R.up){R.up=up;$$('#lane .card').forEach((el,i)=>el.classList.toggle('up',i===up))}
 }
 requestAnimationFrame(frame);
+/* máy gõ nhịp chạy cả khi không tập */
+let MT=null;
+function metroIdle(){
+ if(run||S.click!=='2'||!A){if(MT){clearInterval(MT.iv);MT=null;if(!run)beats(+S.bpc,-1)}return}
+ if(!MT){MT={b:0,nt:A.currentTime+0.1,q:[]};MT.iv=setInterval(metroTick,25)}
+}
+function metroTick(){
+ if(!MT)return;if(run||S.click!=='2'){metroIdle();return}
+ const spb=60/S.bpm,bpc=+S.bpc;
+ while(MT.nt<A.currentTime+0.15){click(MT.nt,MT.b%bpc===0);MT.q.push([MT.nt,MT.b%bpc]);MT.b++;MT.nt+=spb}
+ const now=A.currentTime-outLat();while(MT.q.length>1&&MT.q[1][0]<=now)MT.q.shift();
+ if(MT.q.length&&MT.q[0][0]<=now)beats(bpc,MT.q[0][1]);
+}
+function metroBtn(){const on=S.click==='2',b=$('#metro');b.setAttribute('aria-pressed',on);b.textContent=on?'Luôn bật':S.click==='0'?'Tắt':'Chỉ khi tập'}
 function stopRun(){if(!run)return;clearInterval(run.timer);const G=run.G;run=null;
  if(RB){const b=RB;RB=null;b.gain.setTargetAtTime(0,A.currentTime,0.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}
- viewCi=0;lane();$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
+ viewCi=0;lane();setTimeout(metroIdle,50);$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
 function finish(){const G=stopRun();if(G)result(G,$('#result'),true)}
 function lock(on){['prog','key','drill','bpm','bpc','loops','zone','back'].forEach(id=>$('#'+id).disabled=on)}
 function score(){const G=run&&run.G;if(!G||!G.st.n){$('#sc').textContent='–';$('#scd').textContent=mic?'chưa có nốt':'chưa bật micro';return}
@@ -604,11 +633,11 @@ async function startMic(){
  if(mic)return true;ac();
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomd');
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back!=='off',noiseSuppression:false,autoGainControl:false}});
-  const src=A.createMediaStreamSource(st),an=A.createAnalyser(),z=A.createGain();an.fftSize=2048;z.gain.value=0;src.connect(an);an.connect(z);z.connect(A.destination);
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:false}});
+  const src=A.createMediaStreamSource(st),sg=A.createGain(),an=A.createAnalyser(),z=A.createGain();sg.gain.value=+S.sens||3;an.fftSize=2048;z.gain.value=0;src.connect(sg);sg.connect(an);an.connect(z);z.connect(A.destination);
   let inLat=0.02;try{const ts=st.getAudioTracks()[0].getSettings();if(typeof ts.latency==='number'&&ts.latency>=0&&ts.latency<0.3)inLat=ts.latency}catch(e){}
-  mic={st,an,inLat,buf:new Float32Array(2048),tr:new DSP.Tracker(),smooth:[]};mic.int=setInterval(listen,20);
-  $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';
+  mic={st,src,sg,an,inLat,pk:0,buf:new Float32Array(2048),tr:new DSP.Tracker({gate:0.003}),smooth:[]};mic.int=setInterval(listen,20);
+  $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';$('#lvlrow').hidden=false;
   $('#tmsg').textContent='Gảy một dây buông và chỉnh khóa cho kim vào giữa.';$('#tstart').hidden=true;
   return true;
  }catch(e){
@@ -629,7 +658,9 @@ function listen(){
 let lastRead=0;
 function readout(r,lv){
  const now=performance.now();if(now-lastRead<60)return;lastRead=now;
- const sm=mic.smooth;if(r&&r.p>0.8&&lv>0.006){sm.push(DSP.toMidi(r.f));if(sm.length>5)sm.shift()}else if(sm.length){sm.shift()}
+ mic.pk=Math.max(mic.pk*0.985,lv);const db=20*Math.log10(Math.max(lv,1e-6));$('#lvl').style.width=Math.max(0,Math.min(100,(db+60)*2))+'%';
+ $('#lvlmsg').textContent=mic.pk<0.006?'rất nhỏ: để máy gần đàn hơn hoặc tăng Độ nhạy micro':'';
+ const sm=mic.smooth;if(r&&r.p>0.8&&lv>0.004){sm.push(DSP.toMidi(r.f));if(sm.length>5)sm.shift()}else if(sm.length){sm.shift()}
  if(!sm.length){$('#hn').textContent='–';$('#hc').textContent='nốt nghe được';return}
  const m=[...sm].sort((a,b)=>a-b)[sm.length>>1],n=Math.round(m),c=Math.round((m-n)*100),pos=Math.max(0,Math.min(100,50+c));
  $('#hn').textContent=mname(n);$('#hc').textContent=(c>0?'+':'')+c+' cent';$('#needle').style.left=`calc(${pos}% - 2px)`;
@@ -648,25 +679,29 @@ async function go(){
  startRun();
 }
 $('#start').onclick=go;
+$('#metro').onclick=()=>{ac();S.click=S.click==='2'?'1':'2';$('#click').value=S.click;save();metroBtn();metroIdle()};
 $('#tstart').onclick=()=>startMic();
 function fill(){
  $('#prog').innerHTML=PROGS.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
  $('#key').innerHTML=KEYS.map(k=>`<option value="${k[1]}">${k[0]} trưởng / ${(k[2]?FL:SH)[(k[1]+9)%12]} thứ</option>`).join('');
  $('#drill').innerHTML=DRILLS.map(d=>`<option value="${d.id}">${d.n}</option>`).join('');
- ['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab'].forEach(id=>{$('#'+id).value=S[id]});
+ ['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab','sens'].forEach(id=>{$('#'+id).value=S[id]});metroBtn();
  $('#bpmv').textContent=S.bpm;$('#tolv').textContent=S.tol;
 }
 function refresh(){
- const d=drill();$('#ddesc').textContent=d.d+' Giúp: '+d.g.toLowerCase()+'.';
+ const d=drill();$('#ddesc').textContent=d.d+' Giúp: '+d.g.toLowerCase()+'.';$('#pdesc').textContent='Bài hát dùng vòng này để tập: '+prog().s;
  viewCi=Math.min(viewCi,chords().length-1);lane();title();legend();drawBoard();beats(+S.bpc,-1);
 }
-['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab'].forEach(id=>{
+['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab','sens'].forEach(id=>{
  const el=$('#'+id);el.addEventListener('input',()=>{
   S[id]=el.value;
   if(id==='prog'){S.key=String(prog().key);$('#key').value=S.key;viewCi=0}
   if(id==='drill'&&(S.drill==='penta'||S.drill==='line')&&S.zone==='all'){S.zone='1';$('#zone').value='1'}
   $('#bpmv').textContent=S.bpm;$('#tolv').textContent=S.tol;
   if(run&&run.G&&id==='tol')run.G.tol=+S.tol;
+  if(id==='sens'&&mic)mic.sg.gain.value=+S.sens;
+  if(id==='click'){metroBtn();if(A)metroIdle()}
+  if(id==='back'&&mic){try{mic.st.getTracks().forEach(t=>t.stop())}catch(e){}clearInterval(mic.int);mic=null;startMic()}
   save();if(!run||id==='lab')refresh();
  });
 });

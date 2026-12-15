@@ -41,6 +41,8 @@ label b{color:var(--ink)}
 .score b{display:block;font-size:34px;line-height:1;font-weight:800}
 .score small{color:var(--mut);font-size:13px}
 .hint{color:var(--mut);font-size:14px;margin:0 auto 10px}
+.bnote{font-size:13px;margin:8px 0 0;opacity:.85}
+.bnote b.g{color:#14b86e}.bnote b.y{color:#f2a900}.bnote b.r{color:#ff5a5d}.bnote b.p{color:#ff7ab8}
 .lvlrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:0 auto 6px}.lvlrow[hidden]{display:none}
 .lvl{flex:1;max-width:240px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
 .tog{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}.tog[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -142,6 +144,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <div class="board"><div class="wrap">
 <div class="bhead"><span id="bTitle"></span><span class="legend" id="legend"></span></div>
 <div class="scroll"><svg id="fb" role="img" aria-label="Cần đàn với các nốt cần đánh"></svg></div>
+<p class="bnote" id="bnote"></p>
 </div></div>
 <div class="wrap">
 <div class="beats" id="beats"></div>
@@ -501,6 +504,7 @@ function flash(midi,cls){
  if(!ps.length){g.innerHTML='';return}
  const on=shown.filter(o=>o.midi===midi&&o.r!=='ghost'&&o.r!=='rref');let p=on.find(o=>o.next)||on[0];
  if(!p){const[z0,z1]=zrange(),c=run.nx?run.nx.f:(z0+Math.min(z1,z0+4))/2;p=ps.reduce((a,b)=>Math.abs(b.f-c)<Math.abs(a.f-c)?b:a)}
+ clearTimeout(flash.t);flash.t=setTimeout(()=>{const x=$('#flash');if(x)x.innerHTML=''},700);
  g.innerHTML=`<circle class="fl" cx="${fx(p.f)}" cy="${sy(p.s)}" r="17" fill="none" stroke="${cls==='ok'?'#14b86e':cls==='off'?'#f2a900':'#e5383b'}" stroke-width="5"/>`;
 }
 function legend(){
@@ -509,6 +513,7 @@ function legend(){
  let h=ks.map(k=>`<span><i style="background:${COL[k][0]==='none'?'transparent':COL[k][0]};border:1.5px solid #f4e9d8"></i>${L[k]}</span>`).join('');
  if(d.mode==='seq'||d.mode==='line')h+=`<span><i style="border:3px solid #ff7ab8"></i>nốt tiếp theo</span>`;
  $('#legend').innerHTML=h;
+ $('#bnote').innerHTML='Vòng tròn hiện ra khi micro nghe thấy một nốt và tự tắt sau chưa tới 1 giây: <b class="g">xanh</b> là anh đánh đúng, <b class="y">vàng</b> là đúng nốt nhưng lệch tông, <b class="r">đỏ</b> là nốt sai'+(d.mode==='seq'||d.mode==='line'?'. <b class="p">Vòng hồng</b> đứng yên ở nốt nên đánh tiếp theo.':'. Bài này không có vòng hồng.');
 }
 
 /* ---------- lane ---------- */
@@ -653,7 +658,11 @@ function listen(){
  const t=A.currentTime-buf.length/sr/2-mic.inLat-outLat();
  const e=mic.tr.push(z,sr/f,t);
  readout(mic.tr.lastR,mic.tr.lastLv);
- if(e&&!isBleed(e))onNote(e);
+ if(e&&!isBleed(e)){
+  /* bỏ qua tiếng nhỏ hơn hẳn các nốt anh vừa đánh (tiếng nhạc nền, tiếng ồn) */
+  const lv=mic.tr.lastLv||0,dt=t-(mic.npT||t);mic.np=(mic.np||0)*Math.pow(0.5,Math.max(0,dt)/6);mic.npT=t;
+  if(lv>=0.2*mic.np){mic.np=Math.max(mic.np,lv);onNote(e)}
+ }
 }
 let lastRead=0;
 function readout(r,lv){

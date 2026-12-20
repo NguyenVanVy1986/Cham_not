@@ -135,6 +135,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 #lkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:14px}
 #lkpi div{border-top:3px solid var(--acc);padding-top:6px}#lkpi b{display:block;font-size:22px}#lkpi small{color:var(--mut)}
 #lkpi div.ok{border-color:var(--ok)}
+[hidden]{display:none!important}
 @media(max-width:700px){.go{grid-template-columns:1fr 1fr}.go .big{grid-column:1/-1}.live{grid-column:1/2}.heard span,.score b{font-size:28px}.meter{display:none}}
 @media(prefers-reduced-motion:reduce){.nx,.fl{animation:none}.meter i,.tmeter i{transition:none}}
 </style>
@@ -158,6 +159,8 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label>Vòng hợp âm<select id="prog"></select></label>
 <label>Giọng<select id="key"></select></label>
 <label>Bài luyện<select id="drill"></select></label>
+<label id="ssetL" hidden>Cụm dây<select id="sset"><option value="123">Dây 1-2-3 (cao)</option><option value="234">Dây 2-3-4</option><option value="345">Dây 3-4-5</option><option value="456">Dây 4-5-6 (trầm)</option></select></label>
+<label id="invL" hidden>Thế đảo<select id="inv"><option value="auto">Tự chọn thế gần tay nhất</option><option value="0">Thế gốc (1 – 3 – 5)</option><option value="1">Đảo 1 (3 – 5 – 1)</option><option value="2">Đảo 2 (5 – 1 – 3)</option></select></label>
 <label><span>Tempo: <b id="bpmv">72</b> nhịp/phút</span><input type="range" id="bpm" min="40" max="160" step="2"></label>
 <label>Máy gõ nhịp<button type="button" class="tog" id="metro" aria-pressed="false">Chỉ khi tập</button></label>
 </div>
@@ -308,6 +311,13 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <li>Chọn vòng hợp âm, giọng và bài luyện. Cần đàn hiện nốt cần đánh của hợp âm đang chạy: chấm cam là nốt gốc, chấm kem là nốt cần đánh, vòng hồng là nốt tiếp theo trong chuỗi.</li>
 <li>Bấm Bắt đầu. Trang đếm 4 phách rồi chạy nhạc nền. Đàn từng nốt rõ ràng, để mỗi nốt vang ít nhất một chút.</li>
 <li>Xem kết quả cuối bài. Đúng từ 90% trở lên thì tăng tempo, dưới 60% thì giảm tempo hoặc chuyển sang 8 phách mỗi hợp âm.</li>
+</ol>
+<h3>Luyện triad và arpeggio (tab Luyện tập)</h3>
+<ol>
+<li><b>Triad theo cụm dây:</b> bắt đầu với dây 2-3-4 và "Tự chọn thế gần tay nhất", vòng 1 – 5 – 6m – 4, tempo 60, 8 phách mỗi hợp âm. Khi đúng từ 90%, chuyển sang dây 1-2-3, rồi 3-4-5.</li>
+<li>Sau đó cố định từng thế đảo (thế gốc, đảo 1, đảo 2) để thuộc riêng từng hình.</li>
+<li><b>Triad 3 thế đảo nối nhau:</b> thấy một hợp âm ở 3 chỗ trên cần đàn. Đây là chìa khóa để solo bám hợp âm ở bất kỳ đâu.</li>
+<li><b>Arpeggio trong thế:</b> giữ tay trong một thế, chỉ đổi nốt khi đổi hợp âm. Dùng vòng có hợp âm 7 (Fly Me to the Moon, vòng tròn bậc 5) để tập arpeggio 4 nốt.</li>
 </ol>
 <h3>Tab Bend & vibrato</h3>
 <ol>
@@ -466,9 +476,9 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const SOL={C:'Đô',D:'Rê',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const IVN=['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const Q={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],'7sus4':[0,5,7,10],add9:[0,4,7,14],m7b5:[0,3,6,10],dim:[0,3,6],m6:[0,3,7,9],'6':[0,4,7,9]};
-const DEG={0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',11:'7'};
-const KEYS=[['C',0],['D',2],['E',4],['F',5,1],['G',7],['A',9],['Bb',10,1],['Eb',3,1]];
+const Q={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],'7sus4':[0,5,7,10],add9:[0,4,7,14],m7b5:[0,3,6,10],dim:[0,3,6],m6:[0,3,7,9],'6':[0,4,7,9],'9':[0,4,7,10,14]};
+const DEG={0:'1',1:'b2',2:'2',3:'b3',4:'3',5:'4',6:'b5',7:'5',8:'b6',9:'6',10:'b7',11:'7'};
+const KEYS=[['C',0],['Db',1,1],['D',2],['E',4],['F',5,1],['G',7],['Ab',8,1],['A',9],['Bb',10,1],['Eb',3,1]];
 const PROGS=[
  {id:'p1',n:'1 – 5 – 6m – 4 (pop ballad quen thuộc)',key:0,ch:[[0,''],[7,''],[9,'m'],[5,'']],s:'Let It Be (The Beatles), Someone Like You (Adele), No Woman, No Cry (Bob Marley), With or Without You (U2). Rất nhiều bài ballad Việt dùng vòng 4 hợp âm này.'},
  {id:'p2',n:'1 – 6m – 4 – 5 (vòng ballad cổ điển)',key:7,ch:[[0,''],[9,'m'],[5,''],[7,'']],s:'Perfect (Ed Sheeran, vòng G Em C D), Stand By Me (Ben E. King), Every Breath You Take (The Police).'},
@@ -496,7 +506,26 @@ const PROGS=[
  {id:'p25',n:'Blues 12 ô (1⁷ – 4⁷ – 5⁷)',key:9,ch:[[0,'7'],[5,'7'],[0,'7'],[0,'7'],[5,'7'],[5,'7'],[0,'7'],[0,'7'],[7,'7'],[5,'7'],[0,'7'],[7,'7']],s:'Khung để ứng tác blues, giọng A: Ngựa Ô Thương Nhớ, Tùy Hứng Ngựa Ô. Pentatonic thứ trên hợp âm 7 trưởng là màu blues.'},
  {id:'p26',n:'6m – 1 – 6m – 5 (trầm tự sự)',key:0,ch:[[9,'m'],[0,''],[9,'m'],[7,'']],s:'U tối, sâu lắng: Mưa Hồng, Chiều Một Mình Qua Phố.'},
  {id:'p27',n:'6m – 5 – 6m – 4 (folk rock dũng mãnh)',key:0,ch:[[9,'m'],[7,''],[9,'m'],[5,'']],s:'Dồn dập, khí thế: Đôi Mắt Tình Nhân, Tiếng Trống Mê Linh.'},
- {id:'p8',n:'Vòng giọng thứ 6m – 2m – 5⁷ – 1 – 4 – 7ø – 3⁷ – 6m',key:0,ch:[[9,'m'],[2,'m'],[7,'7'],[0,''],[5,''],[11,'m7b5'],[4,'7'],[9,'m']],s:'Fly Me to the Moon, I Will Survive (Gloria Gaynor), Autumn Leaves.'}
+ {id:'p8',n:'Vòng giọng thứ 6m – 2m – 5⁷ – 1 – 4 – 7ø – 3⁷ – 6m',key:0,ch:[[9,'m'],[2,'m'],[7,'7'],[0,''],[5,''],[11,'m7b5'],[4,'7'],[9,'m']],s:'Fly Me to the Moon, I Will Survive (Gloria Gaynor), Autumn Leaves.'},
+ {id:'s1',g:'Bài hát',n:'Careless Whisper (George Michael): 6m7 – 2m7 – 4maj7 – 3⁷sus4',key:5,ch:[[9,'m7'],[2,'m7'],[5,'maj7'],[4,'7sus4']],s:'Giọng Rê thứ: Dm7 – Gm7 – Bbmaj7 – A7sus4, tức i – iv – VI – V của giọng thứ. Bản thu gốc đổi qua lại giữa A7sus4 và Am7 ở hợp âm cuối. Pentatonic Rê thứ dùng được suốt vòng, nhưng trên A7sus4 nên kết câu ở nốt A hoặc E.'},
+ {id:'s2',g:'Bài hát',n:'How Deep Is Your Love – phiên khúc (Bee Gees)',key:3,ch:[[0,''],[4,'m7'],[2,'m7'],[9,'7'],[2,'m7'],[4,'7'],[7,'7sus4'],[5,'maj7'],[4,'m7'],[2,'m7'],[10,'9'],[7,'7sus4']],s:'Giọng Mib, theo bản nhạc bạn gửi: Eb – Gm7 – Fm7 – C7 – Fm7 – G7 – Ab/Bb … Abmaj7 – Gm7 – Fm7 – Db9 – Gm7 – Ab/Bb. Ab/Bb chơi như Bb7sus4. Màu jazz nằm ở C7 và G7 (át phụ, kéo về Fm7 và Cm7) và Db9 (bậc b7 mượn từ giọng thứ). Đa số hợp âm chỉ giữ nửa ô nhịp: chọn 2 phách mỗi hợp âm.'},
+ {id:'s3',g:'Bài hát',n:'How Deep Is Your Love – điệp khúc (Bee Gees)',key:3,ch:[[0,''],[0,'maj7'],[5,'maj7'],[5,'m6'],[0,''],[7,'m'],[9,'7'],[2,'m7'],[5,'m6']],s:'Eb – Ebmaj7 – Abmaj7 – Abm6 – Eb – Bbm/Db – C7 – Fm7 – Abm6. Abm6 là hợp âm 4 thứ mượn từ giọng thứ (minor plagal), nghe man mác. Khi solo, trên Abm6 thay nốt C bằng Cb (tức B) để bám màu hợp âm.'},
+ {id:'s4',g:'Bài hát',n:'Stand By Me (Ben E. King): 1 – 6m – 4 – 5',key:9,ch:[[0,''],[0,''],[9,'m'],[9,'m'],[5,''],[7,''],[0,''],[0,'']],s:'Giọng La: A – F#m – D – E – A, mỗi ô là 1 ô nhịp đúng như bài (A và F#m giữ 2 ô, D và E 1 ô). Vòng 50s kinh điển. Kiểu solo bluesy kiểu B.B. King: pentatonic Fa# thứ (= La trưởng) chơi ít nốt, nhiều khoảng lặng.'},
+ {id:'s5',g:'Bài hát',n:'Tears in Heaven (Eric Clapton): 1 – 5 – 6m – 1 – 4 – 5⁷sus4 – 5⁷',key:9,ch:[[0,''],[7,''],[9,'m'],[0,''],[5,''],[7,'7sus4'],[7,'7'],[0,'']],s:'Giọng La: A – E/G# – F#m – A/E – D/F# – E7sus4 – E7 – A. Điểm hay là bass đi xuống từng bậc A – G# – F# – E – D. App chưa vẽ hợp âm đảo nên chỉ hiện tên hợp âm gốc; khi đệm bằng ngón, bạn tự đánh nốt bass như trên.'},
+ {id:'s6',g:'Bài hát',n:'I Just Called to Say I Love You – điệp khúc (Stevie Wonder)',key:1,ch:[[2,'m7'],[7,''],[0,''],[2,'m7'],[7,''],[9,'m'],[2,'m7'],[7,''],[9,'m'],[2,'m'],[7,''],[0,'']],s:'Giọng Rếb: Ebm7 – Ab – Db – Ebm7 – Ab – Bbm – Ebm7 – Ab – Bbm – Ebm – Ab – Db. Toàn bộ là ii – V – I và ii – V – vi: bài rất tốt để tập guide tone trước khi sang jazz. Đoạn bridge lặp lại vòng này lên nửa cung (giọng Rê).'},
+ {id:'s7',g:'Bài hát',n:'Papa (Paul Anka): 6m – 2m – 3⁷ – 6m',key:7,ch:[[9,'m'],[2,'m'],[4,'7'],[9,'m']],s:'Bản chép phổ biến ở giọng Mi thứ: Em – Am – B7 – Em, tức i – iv – V7 – i. Tôi mới đối chiếu được phần intro và phiên khúc, phần điệp khúc chưa kiểm chứng. Trên B7 dùng nốt D# (nốt 3 của B7) để câu solo nghe đúng màu giọng thứ hòa âm.'},
+ {id:'s8',g:'Bài hát',n:"Can't Take My Eyes Off You – phiên khúc: 1 – 1maj7 – 1⁷ – 4 – 4m",key:4,ch:[[0,''],[0,'maj7'],[0,'7'],[5,''],[5,'m'],[0,''],[2,'m7'],[7,'7']],s:'Giọng Mi: E – Emaj7 – E7 – A – Am – E – F#m7 – B7. Nốt E – D# – D – C# đi xuống bên trong hợp âm (line cliché), rồi A – Am là 4 trưởng sang 4 thứ. Hãy để câu solo đi theo đúng đường nốt đi xuống đó.'},
+ {id:'s9',g:'Bài hát',n:"Can't Take My Eyes Off You – điệp khúc: 2m7 – 5⁷ – 1maj7 – 6m7",key:4,ch:[[2,'m7'],[7,'7'],[0,'maj7'],[9,'m7'],[2,'m7'],[7,'7'],[0,'maj7'],[9,'7']],s:'F#m7 – B7 – Emaj7 – C#m7 – F#m7 – B7 – Emaj7 – C#7. Vòng ii – V – I – vi, hợp âm cuối C#7 là át phụ kéo về F#m7. Bài hay để tập guide tone (nốt 3 và 7) qua ii – V.'},
+ {id:'s10',g:'Bài hát',n:'Let It Be (The Beatles): 1 – 5 – 6m – 4 / 1 – 5 – 4 – 1',key:0,ch:[[0,''],[7,''],[9,'m'],[5,''],[0,''],[7,''],[5,''],[0,'']],s:'Giọng Đô: C – G – Am – F | C – G – F – C. Vòng pop kinh điển nhất. Câu solo gốc dùng pentatonic La thứ (= Đô trưởng), hay để tập bend và kết câu ở nốt C hoặc E.'},
+ {id:'s11',g:'Bài hát',n:'Hotel California (Eagles): 6m – 3 – 5 – 2 – 4 – 1 – 2m – 3',key:2,ch:[[9,'m'],[4,''],[7,''],[2,''],[5,''],[0,''],[2,'m'],[4,'']],s:'Giọng Si thứ: Bm – F# – A – E – G – D – Em – F#. Có hai hợp âm trưởng mượn: F# (át của Si thứ, nốt A#) và E (nốt G#). Solo đôi ở cuối bài chạy theo arpeggio từng hợp âm: đây là bài mẫu để tập arpeggio trong thế.'},
+ {id:'s12',g:'Bài hát',n:'Yesterday (The Beatles): 1 – 7m7 – 3⁷ – 6m – 4 – 5⁷ – 1',key:5,ch:[[0,''],[11,'m7'],[4,'7'],[9,'m'],[5,''],[7,'7'],[0,'']],s:'Giọng Fa: F – Em7 – A7 – Dm – Bb – C7 – F. Em7 – A7 – Dm là ii – V – i đi vào hợp âm Rê thứ: chút màu jazz trong một bản ballad. Hợp âm A7 có nốt C#, nghe rõ lực kéo về Dm.'},
+ {id:'s13',g:'Bài hát',n:'Wonderful Tonight (Eric Clapton): 1 – 5 – 4 – 5',key:7,ch:[[0,''],[7,''],[5,''],[7,'']],s:'Giọng Sol: G – D/F# – C – D. Câu riff gốc là các nốt hợp âm nối bằng slide và bend nhẹ, rất hợp để tập triad trên dây 1-2-3.'},
+ {id:'s14',g:'Bài hát',n:'Perfect (Ed Sheeran): 1 – 6m – 4 – 5, nhịp 6/8',key:8,ch:[[0,''],[9,'m'],[5,''],[7,'']],s:'Giọng Lab: Ab – Fm – Db – Eb (vòng 50s). Bài ở nhịp 6/8: chọn 3 phách mỗi hợp âm và đếm "1 2 3 4 5 6" theo hai nhóm 3. Đa số người chơi kẹp capo 1 và bấm thế Sol.'},
+ {id:'s15',g:'Bài hát',n:'Someone Like You (Adele): 1 – 5 – 6m – 4',key:9,ch:[[0,''],[7,''],[9,'m'],[5,'']],s:'Giọng La: A – E/G# – F#m – D. Phần đệm gốc là piano rải liên tục: tập rải 1 – 5 – 3 – 5 trên guitar để bắt chước kiểu đệm này.'},
+ {id:'s16',g:'Bài hát',n:"Can't Help Falling in Love (Elvis Presley)",key:0,ch:[[0,''],[4,'m'],[9,'m'],[5,''],[0,''],[7,''],[5,''],[7,''],[9,'m'],[5,''],[0,''],[7,''],[0,'']],s:'Giọng Đô: C – Em – Am – F – C – G | F – G – Am – F – C – G – C. Nhịp 3/4 chậm: chọn 3 phách mỗi hợp âm. Em đứng giữa C và Am làm bass đi xuống mềm mại.'},
+ {id:'s17',g:'Bài hát',n:'Unchained Melody (The Righteous Brothers): 1 – 6m – 4 – 5',key:0,ch:[[0,''],[9,'m'],[5,''],[7,'']],s:'Phiên khúc ở giọng Đô: C – Am – F – G, nhịp 6/8 hoặc 12/8. Kiểu đệm slow rock rải móc ba: chọn 3 phách mỗi hợp âm.'},
+ {id:'s18',g:'Bài hát',n:'Fly Me to the Moon (Frank Sinatra): vòng tròn bậc 5',key:0,ch:[[9,'m7'],[2,'m7'],[7,'7'],[0,'maj7'],[5,'maj7'],[11,'m7b5'],[4,'7'],[9,'m7']],s:'Am7 – Dm7 – G7 – Cmaj7 – Fmaj7 – Bm7b5 – E7 – Am7. Bài jazz nhẹ phổ biến nhất, hợp để mang chút màu jazz vào ballad. Tập arpeggio 4 nốt trong một thế qua cả vòng.'},
+ {id:'s19',g:'Bài hát',n:'Sunday Morning (Maroon 5): 2m7 – 5⁷ – 1maj7',key:0,ch:[[2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7']],s:'Dm7 – G7 – Cmaj7: ii – V – I gọn nhất, màu jazz-pop. Hợp để tập guide tone (F – B – E) và triad trên dây 1-2-3.'}
 ];
 const DRILLS=[
  {id:'root',n:'Nốt gốc',mode:'any',t:c=>[c.root],g:'Nghe ra bass, tìm nhanh nốt gốc trên cần',d:'Đánh nốt gốc của hợp âm đang chạy, quãng tám nào cũng được, mỗi phách một nốt.'},
@@ -507,10 +536,13 @@ const DRILLS=[
  {id:'bass',n:'Bass luân phiên 1 – 5 (đệm hát)',mode:'seq',t:c=>[c.root,c.fifth],g:'Giữ bass chắc khi đệm hát ballad, slow',d:'Đánh xen kẽ gốc rồi 5 trên dây trầm, kiểu bass của điệu ballad và slow.'},
  {id:'ct',n:'Nốt hợp âm tự do',mode:'any',t:c=>c.tones,g:'Ứng tác bằng nốt hợp âm',d:'Đánh bất kỳ nốt nào thuộc hợp âm, theo nhịp và câu bạn tự nghĩ. Nốt ngoài hợp âm bị tính sai.'},
  {id:'penta',n:'Pentatonic theo hợp âm',mode:'penta',g:'Solo cảm xúc, rơi đúng nốt hợp âm',d:'Ứng tác bằng pentatonic của giọng trong thế đã chọn. Nốt trong thang là đúng, rơi vào nốt hợp âm được tính là nốt đẹp.'},
+ {id:'tri',n:'Triad theo cụm dây (chọn thế đảo)',mode:'shape',k:'tri',t:c=>c.triad,g:'Thuộc hình triad trên từng cụm 3 dây, đổi hợp âm mà tay gần như đứng yên',d:'Đánh 3 nốt của triad trên cụm dây đã chọn: lên rồi xuống (thấp – giữa – cao – giữa). Chọn "Tự chọn thế gần tay nhất" để app đổi thế đảo sao cho tay di chuyển ít nhất khi sang hợp âm mới, đây là cách đệm và solo bằng triad của dân chuyên. Vòng hồng chỉ đúng ô phím cần bấm.'},
+ {id:'triinv',n:'Triad 3 thế đảo nối nhau dọc cần',mode:'shape',k:'triinv',t:c=>c.triad,g:'Thấy một hợp âm ở 3 chỗ trên cần đàn',d:'Mỗi hợp âm đánh lần lượt 3 hình triad (thế gốc, đảo 1, đảo 2) trên cụm dây đã chọn, đi dần lên cần đàn. Mỗi hình đánh từ dây trầm lên dây cao. Nên chọn 8 phách mỗi hợp âm và tempo 60.'},
+ {id:'arp7',n:'Arpeggio trong thế, lên rồi xuống',mode:'shape',k:'arp',t:c=>c.tones,g:'Rải hợp âm 3 và 4 nốt trong một thế, nền cho solo bám hợp âm',d:'Đánh mọi nốt của hợp âm (cả 7, 9 nếu có) trong thế đang chọn, từ nốt thấp nhất lên cao nhất rồi xuống. Hợp âm đổi thì giữ nguyên thế, chỉ đổi nốt: đây là cách nhìn hợp âm khi solo. Nên chọn 8 phách mỗi hợp âm.'},
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7'};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -541,6 +573,49 @@ const zpos=()=>S.zone==='all'?1:+S.zone;
 function zrange(){if(S.zone==='all')return[0,FR];const b=box(+S.zone),fs=b.map(o=>o.f);return[Math.min(...fs),Math.max(...fs)]}
 function boxesAB(){const a=box(zpos());let b=box(zpos()%5+1,a[0].f);if(b.some(o=>o.f>FR))b=box(zpos()%5+1);return[a,b]}
 function lineSeq(){const[a,b]=boxesAB();return[...a,...b.slice().reverse()]}
+/* ---------- triad và arpeggio theo hình bấm ---------- */
+const SSETS={'123':[2,1,0],'234':[3,2,1],'345':[4,3,2],'456':[5,4,3]},INVN=['thế gốc','đảo 1','đảo 2'];
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function triShapes(c){
+ const st=SSETS[S.sset]||SSETS['234'],tr=c.triad,out=[];
+ for(let inv=0;inv<3;inv++){const ord=[0,1,2].map(i=>tr[(i+inv)%3]);
+  for(let f0=0;f0<=FR;f0++){const m0=OPEN[st[0]]+f0;if(m0%12!==ord[0])continue;
+   const cells=[{s:st[0],f:f0,midi:m0}];let ok=true,prev=m0;
+   for(let j=1;j<3;j++){let m=prev+1;while(m%12!==ord[j])m++;const f=m-OPEN[st[j]];if(f<0||f>FR){ok=false;break}cells.push({s:st[j],f,midi:m});prev=m}
+   if(!ok)continue;const fs=cells.map(x=>x.f);if(Math.max(...fs)-Math.min(...fs)>4)continue;
+   out.push({inv,cells,fc:mean(fs)})}}
+ return out;
+}
+function arpWin(){const[z0]=zrange(),w0=Math.max(0,Math.min(FR-5,z0-1));return[w0,w0+5]}
+function arpShape(c){
+ const[w0,w1]=arpWin(),mid=(w0+w1)/2,by=new Map();
+ for(let s=5;s>=0;s--)for(let f=w0;f<=w1;f++){const m=OPEN[s]+f;if(!c.tones.includes(m%12))continue;const o=by.get(m);if(!o||Math.abs(f-mid)<Math.abs(o.f-mid))by.set(m,{s,f,midi:m})}
+ const cells=[...by.values()].sort((a,b)=>a.midi-b.midi);
+ return{cells,fc:mid,w:[w0,w1]};
+}
+function shapePlan(){
+ const d=drill(),cs=chords(),key=[S.prog,S.key,S.sset,S.inv,S.zone,d.id].join('|');
+ if(shapePlan.k===key)return shapePlan.v;
+ let pf=S.zone==='all'?5:zrange()[0]+1;const plan=[];
+ cs.forEach(c=>{let sh;
+  if(d.k==='arp')sh=arpShape(c);
+  else{let all=triShapes(c);
+   if(d.k==='triinv'){const ps=[0,1,2].map(i=>all.filter(x=>x.inv===i).sort((a,b)=>Math.abs(a.fc-pf)-Math.abs(b.fc-pf))[0]).filter(Boolean).sort((a,b)=>a.fc-b.fc);
+    sh={cells:ps.flatMap(x=>x.cells),fc:ps.length?ps[0].fc:pf,parts:ps};}
+   else{if(S.inv!=='auto'){const f=all.filter(x=>x.inv===+S.inv);if(f.length)all=f}
+    sh=all.sort((a,b)=>Math.abs(a.fc-pf)-Math.abs(b.fc-pf))[0]||{cells:[],fc:pf}}
+  }
+  if(d.k!=='arp')pf=sh.fc;plan.push(sh)});
+ shapePlan.k=key;shapePlan.v=plan;return plan;
+}
+function shapeSeq(sh){const d=drill(),C=sh.cells;if(!C.length)return[];
+ if(d.k==='tri')return C.length===3?[C[0],C[1],C[2],C[1]]:C;
+ if(d.k==='arp')return[...C,...C.slice(1,-1).reverse()];
+ return C;}
+function shapeName(sh){const d=drill(),ss=(S.sset||'234').split('').join('-');
+ if(d.k==='tri')return sh.inv!=null?`${INVN[sh.inv]}, dây ${ss}`:`dây ${ss}`;
+ if(d.k==='triinv')return `3 thế đảo, dây ${ss}`;
+ return `thế phím ${sh.w[0]}–${sh.w[1]}`;}
 
 /* ---------- audio ---------- */
 let A=null,MG=null,RB=null;const PB=new Map(),BL=[];
@@ -572,6 +647,7 @@ function grade(G,ev){
  if(d.mode==='any'){exp=d.t(c);ok=exp.includes(pc)}
  else if(d.mode==='seq'){const tg=d.t(c),k=G.seq[occ]||0;exp=[tg[k%tg.length]];ok=pc===exp[0];if(ok){G.seq[occ]=k+1;if(k+1>=tg.length)G.done[occ]=1}}
  else if(d.mode==='penta'){exp=G.scale;ok=exp.includes(pc);strong=ok&&c.tones.includes(pc)}
+ else if(d.mode==='shape'){const sq=shapeSeq(shapePlan()[ci]);if(!sq.length)return null;const k=G.seq[occ]||0,tg=sq[k%sq.length];exp=[tg.midi%12];ok=pc===exp[0];if(ok){G.seq[occ]=k+1;if(k+1>=sq.length)G.done[occ]=1}}
  else{const it=G.line[G.li%G.line.length];exp=[it.midi%12];ok=pc===exp[0];if(ok)G.li++}
  const off=ok&&Math.abs(ev.cents)>G.tol;
  G.st.n++;if(ok){G.st.hit++;G.per[ci].h++;if(strong)G.st.strong++;if(off)G.st.off++}else{G.st.miss++;G.per[ci].m++}
@@ -597,6 +673,12 @@ function dots(){
   a.forEach(o=>out.push({...o,r:'a',pc:o.midi%12}));b.forEach(o=>{if(!out.some(p=>p.s===o.s&&p.f===o.f))out.push({...o,r:'b',pc:o.midi%12})});
   out.forEach(o=>{if(o.midi===nx.midi&&o.s===nx.s&&o.f===nx.f)o.next=1});
   return {out,ref:mroot()};
+ }
+ if(d.mode==='shape'){const sh=shapePlan()[viewCi%cs.length],sq=shapeSeq(sh),k=run&&run.G&&run.cur!=null?(run.G.seq[run.cur]||0):0,nx=sq.length?sq[k%sq.length]:null;
+  const strs=d.k==='arp'?null:[...new Set(sh.cells.map(x=>x.s))],[w0,w1]=d.k==='arp'?sh.w:[0,FR];
+  for(let s=0;s<6;s++){if(strs&&!strs.includes(s))continue;for(let f=w0;f<=w1;f++){const m=OPEN[s]+f;if(c.tones.includes(m%12)&&!sh.cells.some(x=>x.s===s&&x.f===f))out.push({s,f,midi:m,pc:m%12,r:'ghost'})}}
+  sh.cells.forEach(x=>out.push({...x,pc:x.midi%12,r:x.midi%12===c.root?'root':'tgt',next:nx&&x.s===nx.s&&x.f===nx.f?1:0}));
+  return {out,ref:c.root};
  }
  const tg=d.mode==='penta'?scale():d.t(c),[z0,z1]=zrange();
  for(let s=0;s<6;s++)for(let f=z0;f<=z1;f++){
@@ -647,9 +729,9 @@ function legend(){
  const d=drill(),L={root:'nốt gốc',tgt:'nốt cần đánh',ct:'nốt hợp âm',sc:'nốt trong thang',a:'thế đang chọn',b:'thế kế tiếp'};
  const ks=d.mode==='line'?['a','b']:d.mode==='penta'?['root','ct','sc']:['root','tgt'];
  let h=ks.map(k=>`<span><i style="background:${COL[k][0]==='none'?'transparent':COL[k][0]};border:1.5px solid #f4e9d8"></i>${L[k]}</span>`).join('');
- if(d.mode==='seq'||d.mode==='line')h+=`<span><i style="border:3px solid #ff7ab8"></i>nốt tiếp theo</span>`;
+ if(d.mode==='seq'||d.mode==='line'||d.mode==='shape')h+=`<span><i style="border:3px solid #ff7ab8"></i>nốt tiếp theo</span>`;
  $('#legend').innerHTML=h;
- $('#bnote').innerHTML='Vòng tròn hiện ra khi micro nghe thấy một nốt và tự tắt sau chưa tới 1 giây: <b class="g">xanh</b> là anh đánh đúng, <b class="y">vàng</b> là đúng nốt nhưng lệch tông, <b class="r">đỏ</b> là nốt sai'+(d.mode==='seq'||d.mode==='line'?'. <b class="p">Vòng hồng</b> đứng yên ở nốt nên đánh tiếp theo.':'. Bài này không có vòng hồng.');
+ $('#bnote').innerHTML='Vòng tròn hiện ra khi micro nghe thấy một nốt và tự tắt sau chưa tới 1 giây: <b class="g">xanh</b> là anh đánh đúng, <b class="y">vàng</b> là đúng nốt nhưng lệch tông, <b class="r">đỏ</b> là nốt sai'+(d.mode==='seq'||d.mode==='line'||d.mode==='shape'?'. <b class="p">Vòng hồng</b> đứng yên ở nốt nên đánh tiếp theo.':'. Bài này không có vòng hồng.');
 }
 
 /* ---------- lane ---------- */
@@ -658,6 +740,7 @@ function lane(){
  $('#lane').innerHTML=cs.map((c,i)=>{
   let chips='';
   if(d.mode==='line')chips='';
+  else if(d.mode==='shape'){const sq=shapeSeq(shapePlan()[i]);chips=sq.map((x,j)=>`<span data-j="${j}" class="${x.midi%12===c.root?'root':''}">${lab(x.midi%12,c.root)}</span>`).join('')}
   else{const tg=d.mode==='penta'?c.tones:d.t(c);chips=tg.map((pc,j)=>`<span data-j="${j}" class="${pc===c.root?'root':''}">${lab(pc,c.root)}</span>`).join('')}
   return `<div class="card${i===viewCi?' on':''}" data-i="${i}" tabindex="0"><div class="cn">${c.name}</div><div class="cd">${c.dn}</div><div class="chips">${chips}</div><div class="bar"><i></i></div></div>`}).join('');
  $$('#lane .card').forEach(el=>{const go=()=>{if(run)return;viewCi=+el.dataset.i;lane();title();drawBoard()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
@@ -665,10 +748,10 @@ function lane(){
 function laneState(){
  if(!run||!run.G)return;const G=run.G,d=G.d;
  $$('#lane .card').forEach((el,i)=>{el.classList.toggle('on',i===viewCi);const p=G.per[i],t=p.h+p.m;el.querySelector('.bar i').style.width=(t?p.h/t*100:0)+'%';
-  if(d.mode==='seq'&&i===viewCi){const k=G.seq[run.cur]||0;el.querySelectorAll('.chips span').forEach((sp,j)=>sp.classList.toggle('done',j<k))}
-  else if(d.mode==='seq')el.querySelectorAll('.chips span').forEach(sp=>sp.classList.remove('done'))});
+  if((d.mode==='seq'||d.mode==='shape')&&i===viewCi){const k=G.seq[run.cur]||0;el.querySelectorAll('.chips span').forEach((sp,j)=>sp.classList.toggle('done',j<k))}
+  else if(d.mode==='seq'||d.mode==='shape')el.querySelectorAll('.chips span').forEach(sp=>sp.classList.remove('done'))});
 }
-function title(){const d=drill(),c=chords()[viewCi];$('#bTitle').textContent=d.mode==='line'?`Thế ${zpos()} sang thế ${zpos()%5+1}, giọng ${pcn(+S.key)} / ${pcn(mroot())}m`:`${c.name} · ${c.dn}`}
+function title(){const d=drill(),c=chords()[viewCi];$('#bTitle').textContent=d.mode==='line'?`Thế ${zpos()} sang thế ${zpos()%5+1}, giọng ${pcn(+S.key)} / ${pcn(mroot())}m`:d.mode==='shape'?`${c.name} · ${c.dn} · ${shapeName(shapePlan()[viewCi])}`:`${c.name} · ${c.dn}`}
 let bkey='';function beats(n,on){if(bkey===n+'.'+on)return;bkey=n+'.'+on;$('#beats').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===on?'on':''}"></i>`).join('')}
 
 /* ---------- run ---------- */
@@ -730,7 +813,7 @@ function stopRun(){if(!run)return;clearInterval(run.timer);const G=run.G;run=nul
  if(RB){const b=RB;RB=null;b.gain.setTargetAtTime(0,A.currentTime,0.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}
  viewCi=0;lane();setTimeout(metroIdle,50);$('#start').textContent='Bắt đầu';$('#start').classList.remove('stop');lock(false);drawBoard();title();beats(+S.bpc,-1);return G}
 function finish(){const G=stopRun();if(G)result(G,$('#result'),true)}
-function lock(on){['prog','key','drill','bpm','bpc','loops','zone','back'].forEach(id=>$('#'+id).disabled=on)}
+function lock(on){['prog','key','drill','bpm','bpc','loops','zone','back','sset','inv'].forEach(id=>$('#'+id).disabled=on)}
 function score(){const G=run&&run.G;if(!G||!G.st.n){$('#sc').textContent='–';$('#scd').textContent=mic?'chưa có nốt':'chưa bật micro';return}
  $('#sc').textContent=Math.round(G.st.hit/G.st.n*100)+'%';$('#scd').textContent=`${G.st.hit}/${G.st.n} nốt đúng`+(G.st.off?`, ${G.st.off} lệch tông`:'')}
 function onNote(e){
@@ -741,7 +824,7 @@ function onNote(e){
    if(p&&p.midi===e.midi)best={s:p.s,f:p.f};
    else for(let s=0;s<6;s++){const f=e.midi-OPEN[s];if(f<0||f>FR)continue;const d=p?Math.abs(f-p.f)+0.6*Math.abs(s-p.s):f;if(!best||d<best.d)best={s,f,d}}
    if(best)run.nx={key:'played',s:best.s,f:best.f,midi:e.midi}}
-  if(g.ok&&(run.G.d.mode==='seq'||run.G.d.mode==='line'))drawBoard();flash(e.midi,cls);
+  if(g.ok&&(run.G.d.mode==='seq'||run.G.d.mode==='line'||run.G.d.mode==='shape'))drawBoard();flash(e.midi,cls);
   const lg=$('#log');if(lg.querySelector('em'))lg.innerHTML='';
   const sp=document.createElement('span');sp.className=cls;
   sp.textContent=mname(e.midi)+(g.ok?(g.off?` ${e.cents>0?'+':''}${Math.round(e.cents)}¢`:''):` (cần ${g.exp.slice(0,3).map(p=>pcn(p)).join('/')})`);
@@ -760,7 +843,7 @@ function result(G,el,live){
  try{best=+localStorage.getItem(key)||null;if(live&&st.n>=8&&(!best||pct>best))localStorage.setItem(key,pct)}catch(e){}
  if(live&&st.n>=8)logAdd({k:'Luyện nốt',bai:`${d.n} · ${prog().n.split(' (')[0]} · ${pcn(+S.key)}`,bpm:+S.bpm,sc:pct,m:avg,note:`${st.hit}/${st.n} nốt đúng, lệch cao độ TB ${avg} cent`});
  const tip=pct>=90?`Rất chắc tay. Thử tăng tempo lên ${+S.bpm+6} nhịp/phút.`:pct>=60?'Ổn rồi. Luyện thêm ở tempo này cho tới khi đạt 90%.':`Hơi khó ở tempo này. Thử giảm xuống ${Math.max(40,S.bpm-8)} nhịp/phút hoặc 8 phách mỗi hợp âm.`;
- const seqDone=d.mode==='seq'?Object.keys(G.done).length:null;
+ const seqDone=d.mode==='seq'||d.mode==='shape'?Object.keys(G.done).length:null;
  const rows=G.chords.map((c,i)=>{const p=G.per[i],t=p.h+p.m,v=t?Math.round(p.h/t*100):null;return `<div><b>${c.name}</b><span class="bar"><i style="width:${v||0}%"></i></span><span>${v==null?'–':v+'%'}</span></div>`}).join('');
  el.innerHTML=`<div class="res"><h2>${pct}% nốt đúng</h2>
 <div class="k"><div><b>${st.hit}/${st.n}</b><small>nốt đúng</small></div><div><b>${st.off}</b><small>đúng nốt nhưng lệch quá ${G.tol} cent</small></div><div><b>${avg} cent</b><small>độ lệch trung bình</small></div>${d.mode==='penta'?`<div><b>${st.strong}</b><small>nốt rơi vào nốt hợp âm</small></div>`:''}${seqDone!=null?`<div><b>${seqDone}</b><small>lần rải trọn một hợp âm</small></div>`:''}${best&&live?`<div><b>${best}%</b><small>kỷ lục trước của bài này</small></div>`:''}</div>
@@ -831,7 +914,7 @@ $('#start').onclick=go;
 $('#metro').onclick=()=>{ac();S.click=S.click==='2'?'1':'2';$('#click').value=S.click;save();metroBtn();metroIdle()};
 $('#tstart').onclick=()=>startMic();
 function fill(){
- $('#prog').innerHTML=PROGS.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+ $('#prog').innerHTML=[...new Set(PROGS.map(p=>p.g||'Vòng hòa âm'))].map(g=>`<optgroup label="${g}">`+PROGS.filter(p=>(p.g||'Vòng hòa âm')===g).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')+'</optgroup>').join('');
  $('#key').innerHTML=KEYS.map(k=>`<option value="${k[1]}">${k[0]} trưởng / ${(k[2]?FL:SH)[(k[1]+9)%12]} thứ</option>`).join('');
  $('#drill').innerHTML=DRILLS.map(d=>`<option value="${d.id}">${d.n}</option>`).join('');
  ['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab','sens'].forEach(id=>{$('#'+id).value=S[id]});metroBtn();
@@ -839,13 +922,14 @@ function fill(){
 }
 function refresh(){
  const d=drill();$('#ddesc').textContent=d.d+' Giúp: '+d.g.toLowerCase()+'.';$('#pdesc').textContent='Bài hát dùng vòng này để tập: '+prog().s;
+ $('#ssetL').hidden=!(d.k==='tri'||d.k==='triinv');$('#invL').hidden=d.k!=='tri';
  viewCi=Math.min(viewCi,chords().length-1);lane();title();legend();drawBoard();beats(+S.bpc,-1);
 }
 ['prog','key','drill','bpm','bpc','loops','zone','tol','back','click','lab','sens'].forEach(id=>{
  const el=$('#'+id);el.addEventListener('input',()=>{
   S[id]=el.value;
   if(id==='prog'){S.key=String(prog().key);$('#key').value=S.key;viewCi=0}
-  if(id==='drill'&&(S.drill==='penta'||S.drill==='line')&&S.zone==='all'){S.zone='1';$('#zone').value='1'}
+  if(id==='drill'&&(S.drill==='penta'||S.drill==='line'||S.drill==='arp7')&&S.zone==='all'){S.zone='1';$('#zone').value='1'}
   $('#bpmv').textContent=S.bpm;$('#tolv').textContent=S.tol;
   if(run&&run.G&&id==='tol')run.G.tol=+S.tol;
   if(id==='sens'&&mic)mic.sg.gain.value=+S.sens;
@@ -1228,6 +1312,7 @@ $('#bfret').innerHTML=Array.from({length:15},(_,i)=>`<option value="${i+1}">Phí
 ['bmode','bstr','bfret'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{S[id]=el.value;save();bDesc()})});
 bDesc();
 
+['sset','inv'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{S[id]=el.value;save();refresh()})});
 fill();refresh();
 }
 

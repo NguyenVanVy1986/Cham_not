@@ -546,7 +546,7 @@ function lineSeq(){const[a,b]=boxesAB();return[...a,...b.slice().reverse()]}
 let A=null,MG=null,RB=null;const PB=new Map(),BL=[];
 function ac(){if(!A){A=new(window.AudioContext||window.webkitAudioContext)();MG=A.createGain();MG.gain.value=0.9;MG.connect(A.destination)}if(A.state!=='running')A.resume();return A}
 function pbuf(m){if(PB.has(m))return PB.get(m);const y=DSP.pluck(440*2**((m-69)/12),A.sampleRate,m<52?2.4:1.8,{seed:m*31+7,bright:m<52?0.35:0.5,decay:0.997});const b=A.createBuffer(1,y.length,A.sampleRate);b.getChannelData(0).set(y);PB.set(m,b);return b}
-function tone(m,when,g,len,bus){const s=A.createBufferSource(),n=A.createGain();s.buffer=pbuf(m);n.gain.setValueAtTime(g,when);if(len){n.gain.setValueAtTime(g,when+len);n.gain.linearRampToValueAtTime(0,when+len+0.08);s.stop(when+len+0.1)}s.connect(n);n.connect(bus||MG);s.start(when)}
+function tone(m,when,g,len,bus){const s=A.createBufferSource(),n=A.createGain();s.buffer=pbuf(m);n.gain.setValueAtTime(g,when);s.connect(n);n.connect(bus||MG);s.start(when);if(len){n.gain.setValueAtTime(g,when+len);n.gain.linearRampToValueAtTime(0,when+len+0.08);s.stop(when+len+0.1)}}
 function click(when,acc,bus){BL.push({hi:1,t:when});const o=A.createOscillator(),g=A.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(acc?0.6:0.4,when+0.003);g.gain.exponentialRampToValueAtTime(0.0001,when+0.05);o.connect(g);g.connect(bus||MG);o.start(when);o.stop(when+0.06)}
 const voicing=c=>c.tones.map(pc=>52+((pc-4)%12+12)%12).sort((a,b)=>a-b);
 const bassM=pc=>40+((pc-4)%12+12)%12;
@@ -687,7 +687,7 @@ function startRun(){
 }
 function tick(){
  const R=run;if(!R)return;
- while(R.nt<A.currentTime+0.15){sched(R.nb,R.nt);R.nb++;R.nt+=R.spb}
+ while(R.nt<A.currentTime+0.15){try{sched(R.nb,R.nt)}catch(e){console.error(e)}R.nb++;R.nt+=R.spb}
  if(R.maxOcc!==Infinity&&A.currentTime>R.start+R.maxOcc*R.dur+0.4)finish();
 }
 function sched(b,when){
@@ -947,7 +947,7 @@ function rStart(){
 }
 function rTick(){
  const R=RY;if(!R)return;
- while(R.nt<A.currentTime+0.2){rSched(R.nb,R.nt);R.nb++;R.nt=R.start+R.nb*R.bar}
+ while(R.nt<A.currentTime+0.2){try{rSched(R.nb,R.nt)}catch(e){console.error(e)}R.nb++;R.nt=R.start+R.nb*R.bar}
  if(R.N!==Infinity&&A.currentTime>R.start+R.N*R.bar+0.5)rFinish();
 }
 function rSched(b,when){

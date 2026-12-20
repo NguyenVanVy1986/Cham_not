@@ -128,6 +128,13 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 .rleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .rchart{width:100%;max-width:900px;height:auto;display:block;margin:10px 0}
 .rchart text{font:500 11px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
+.ltab{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;min-width:560px}
+.ltab th,.ltab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.ltab th{color:var(--mut);font-weight:700}
+.ltab td.n{text-align:right;font-variant-numeric:tabular-nums}
+#lkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:14px}
+#lkpi div{border-top:3px solid var(--acc);padding-top:6px}#lkpi b{display:block;font-size:22px}#lkpi small{color:var(--mut)}
+#lkpi div.ok{border-color:var(--ok)}
 @media(max-width:700px){.go{grid-template-columns:1fr 1fr}.go .big{grid-column:1/-1}.live{grid-column:1/2}.heard span,.score b{font-size:28px}.meter{display:none}}
 @media(prefers-reduced-motion:reduce){.nx,.fl{animation:none}.meter i,.tmeter i{transition:none}}
 </style>
@@ -139,6 +146,8 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="practice" class="on" aria-selected="true">Luyện tập</button>
 <button role="tab" data-tab="rhythm" aria-selected="false">Nhịp</button>
+<button role="tab" data-tab="bend" aria-selected="false">Bend & vibrato</button>
+<button role="tab" data-tab="progress" aria-selected="false">Tiến độ</button>
 <button role="tab" data-tab="tuner" aria-selected="false">Lên dây</button>
 <button role="tab" data-tab="file" aria-selected="false">Chấm bản ghi</button>
 <button role="tab" data-tab="help" aria-selected="false">Hướng dẫn</button>
@@ -224,6 +233,46 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 </div>
 </section>
 
+<section id="bend" class="tab" hidden>
+<div class="wrap ctl">
+<label>Bài<select id="bmode">
+<option value="1">Bend lên nửa cung</option>
+<option value="2">Bend lên 1 cung</option>
+<option value="3">Bend lên 1 cung rưỡi</option>
+<option value="2v">Bend 1 cung rồi rung (vibrato) ở đỉnh</option>
+<option value="v">Vibrato trên nốt giữ</option>
+</select></label>
+<label>Dây<select id="bstr"><option value="0">Dây 1 (E cao)</option><option value="1">Dây 2 (B)</option><option value="2">Dây 3 (G)</option><option value="3">Dây 4 (D)</option><option value="4">Dây 5 (A)</option><option value="5">Dây 6 (E trầm)</option></select></label>
+<label>Phím<select id="bfret"></select></label>
+<label>Nốt đích<button type="button" class="tog" id="bplay">Nghe nốt đích</button></label>
+</div>
+<div class="wrap"><p class="desc" id="bdesc"></p></div>
+<div class="wrap go">
+<button class="big" id="bstart">Bắt đầu nghe</button>
+<div class="live"><div class="heard"><span id="bnow">–</span><small id="bnc">so với nốt đích</small></div><div class="meter" title="Trái là thiếu, phải là quá"><i id="bneedle"></i></div></div>
+<div class="score"><b id="bsc">–</b><small id="bscd">chưa có lần nào</small></div>
+</div>
+<p class="wrap hint" id="bhint">Mỗi lần: gảy nốt bấm, đẩy dây lên tới nốt đích, giữ yên ít nhất nửa giây rồi buông. Trang tự tách từng lần và chấm. Guitar dây nylon khó bend: tập nửa cung trước, 1 cung để dành cho guitar điện hoặc dây sắt.</p>
+<div class="rboard"><div class="wrap">
+<div class="rhead"><span id="bTitle"></span><span class="rbadge" id="bbadge">Đường cao độ 4 giây gần nhất</span></div>
+<svg id="btrace" class="rchart" viewBox="0 0 760 240" role="img" aria-label="Đường cao độ bạn đang đàn so với nốt bấm và nốt đích"></svg>
+<div class="tl" id="blist"></div>
+</div></div>
+<div class="wrap"><div id="bresult"></div></div>
+</section>
+
+<section id="progress" class="tab" hidden>
+<div class="wrap page">
+<h2>Sổ tiến độ</h2>
+<p>Mỗi lần bạn tập xong một bài, trang tự ghi lại ngày, bài, tempo và điểm. Sổ chỉ nằm trong trình duyệt của máy này: đổi máy hay xóa dữ liệu trình duyệt là mất, nên thỉnh thoảng bấm Xuất CSV để lưu.</p>
+<div class="res k" id="lkpi"></div>
+<div class="ctl" style="padding-top:0"><label>Xem biểu đồ điểm của bài<select id="lsel"></select></label></div>
+<div id="lchart"></div>
+<div class="scroll"><table class="ltab" id="ltab"></table></div>
+<div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="big" id="lcsv">Xuất CSV</button><button class="ghost" id="lclr">Xóa sổ</button></div>
+</div>
+</section>
+
 <section id="tuner" class="tab" hidden>
 <div class="wrap tun">
 <div class="tbig"><span id="tn">–</span><small id="tf">Gảy từng dây buông</small></div>
@@ -260,6 +309,15 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <li>Bấm Bắt đầu. Trang đếm 4 phách rồi chạy nhạc nền. Đàn từng nốt rõ ràng, để mỗi nốt vang ít nhất một chút.</li>
 <li>Xem kết quả cuối bài. Đúng từ 90% trở lên thì tăng tempo, dưới 60% thì giảm tempo hoặc chuyển sang 8 phách mỗi hợp âm.</li>
 </ol>
+<h3>Tab Bend & vibrato</h3>
+<ol>
+<li>Chọn kiểu bend, dây và phím của nốt bấm. Bấm Nghe hoặc đàn thẳng nốt đích để tai nhớ cao độ.</li>
+<li>Bấm Bắt đầu nghe rồi bend nhiều lần liền nhau. Mỗi lần gảy, đẩy lên, giữ yên ít nhất nửa giây, rồi buông. Trang tự tách từng lần, vẽ đường cao độ và chấm lệch bao nhiêu cent.</li>
+<li>Vibrato: trang đo tốc độ rung (lần mỗi giây), độ rộng (cent) và độ đều. Rung đều quan trọng hơn rung nhanh.</li>
+<li>Guitar dây nylon khó bend. Tập nửa cung và vibrato trước, bend 1 cung để dành cho guitar dây sắt hoặc guitar điện.</li>
+</ol>
+<h3>Tab Tiến độ</h3>
+<p>Mỗi bài tập xong được ghi vào sổ trên máy này, kèm mốc cần đạt cho từng mảng. Bấm Xuất CSV để lưu hoặc mở bằng Excel.</p>
 <h3>Tab Nhịp: sửa lỗi dồn nhanh, loạn nhịp khi đổi tiết tấu</h3>
 <ol>
 <li>Bắt đầu với Thang chia phách ở 60 nhịp/phút. Đọc to âm tiết trong ô đang sáng: "1" cho nốt đen, "1 &" cho móc đơn, "1 trip let" cho chùm ba, "1 e & a" cho móc kép.</li>
@@ -408,7 +466,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const SOL={C:'Đô',D:'Rê',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const IVN=['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const Q={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],'7sus4':[0,5,7,10],add9:[0,4,7,14],m7b5:[0,3,6,10]};
+const Q={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],'7sus4':[0,5,7,10],add9:[0,4,7,14],m7b5:[0,3,6,10],dim:[0,3,6],m6:[0,3,7,9],'6':[0,4,7,9]};
 const DEG={0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',11:'7'};
 const KEYS=[['C',0],['D',2],['E',4],['F',5,1],['G',7],['A',9],['Bb',10,1],['Eb',3,1]];
 const PROGS=[
@@ -425,6 +483,19 @@ const PROGS=[
  {id:'p7',n:'Vòng 8 hợp âm kiểu Canon',key:2,ch:[[0,''],[7,''],[9,'m'],[4,'m'],[5,''],[0,''],[5,''],[7,'']],s:'Canon in D (Pachelbel), Basket Case (Green Day), Graduation (Vitamin C).'},
  {id:'p11',n:'6m – 5 – 4 – 3 (Andalusia, đi xuống)',key:0,ch:[[9,'m'],[7,''],[5,''],[4,'']],s:'Hit the Road Jack (Ray Charles), Runaway (Del Shannon). Vòng đi xuống, nghe kịch tính.'},
  {id:'p14',n:'6m – 2m – 3⁷ – 6m (bolero, rumba giọng thứ)',key:0,ch:[[9,'m'],[2,'m'],[4,'7'],[9,'m']],s:'Bésame Mucho. Đây là khung hợp âm của rất nhiều bài bolero và nhạc trữ tình Việt giọng thứ.'},
+ {id:'p15',n:'4 – 5 – 3m – 6m (Royal Road)',key:0,ch:[[5,''],[7,''],[4,'m'],[9,'m']],s:'Vòng thống trị nhạc Hoa, nhạc phim hoạt hình Nhật và V-Pop hiện đại, cảm xúc dâng lên: Bước Qua Nhau, Mười Năm, First Love (Utada Hikaru).'},
+ {id:'p16',n:'1 – 3m – 6m – 4 (pop mơ mộng)',key:0,ch:[[0,''],[4,'m'],[9,'m'],[5,'']],s:'Lãng mạn, trầm tư, rất chuộng trong indie: Nàng Thơ, Sài Gòn Đau Lòng Quá.'},
+ {id:'p17',n:'1 – 3m – 4 – 5 (pop leo thang)',key:0,ch:[[0,''],[4,'m'],[5,''],[7,'']],s:'Tươi sáng, hòa âm đi lên: Một Nhà, Cầu Vồng (Jay Chou).'},
+ {id:'p18',n:'1 – 3m – 4 – 4m (minor plagal)',key:0,ch:[[0,''],[4,'m'],[5,''],[5,'m']],s:'Hợp âm 4m mượn từ giọng thứ tạo khúc quanh xúc động: Có Chàng Trai Viết Lên Cây, Hẹn Một Mai. Hay dùng để kết bài ballad.'},
+ {id:'p19',n:'4maj7 – 3m7 – 2m7 – 1maj7 (soul, lo-fi đi lùi)',key:0,ch:[[5,'maj7'],[4,'m7'],[2,'m7'],[0,'maj7']],s:'Bass đi lùi từng bậc, màu R&B, chill: Bài Ca Tình Yêu, Mascara.'},
+ {id:'p20',n:'1 – 4 – 6m – 5 (pop rock)',key:7,ch:[[0,''],[5,''],[9,'m'],[7,'']],s:'Khỏe khoắn, hiện đại: Nơi Này Có Anh, Những Năm Tháng Ấy.'},
+ {id:'p21',n:'1maj7 – 4maj7 – 2m7 – 5⁷ (R&B, jazz đảo)',key:5,ch:[[0,'maj7'],[5,'maj7'],[2,'m7'],[7,'7']],s:'Nhún nhảy nhẹ, thanh thoát. Hợp để thêm chút màu jazz vào ballad: Bình Yên, Góc Ban Công.'},
+ {id:'p22',n:'Vòng tròn bậc 5: 6m7 – 2m7 – 5⁷ – 1maj7 – 4maj7 – 7ø – 3⁷ – 6m7',key:0,ch:[[9,'m7'],[2,'m7'],[7,'7'],[0,'maj7'],[5,'maj7'],[11,'m7b5'],[4,'7'],[9,'m7']],s:'Chuỗi giải kết theo quãng 5, đỉnh cao để luyện guide tone: Nỗi Nhớ Mùa Đông, Khúc Thụy Du, Autumn Leaves.'},
+ {id:'p23',n:'1 – 4 – 5 – 1 (căn bản 3 hợp âm)',key:7,ch:[[0,''],[5,''],[7,''],[0,'']],s:'Sáng rõ, ổn định, dân ca và nhạc thiếu nhi: Bà Tôi, Đi Học.'},
+ {id:'p24',n:'1 – 5 – 4 – 1 (rock and roll, folk)',key:2,ch:[[0,''],[7,''],[5,''],[0,'']],s:'Mộc mạc, phóng khoáng: Bài Ca Đất Phương Nam, Bông Điên Điển.'},
+ {id:'p25',n:'Blues 12 ô (1⁷ – 4⁷ – 5⁷)',key:9,ch:[[0,'7'],[5,'7'],[0,'7'],[0,'7'],[5,'7'],[5,'7'],[0,'7'],[0,'7'],[7,'7'],[5,'7'],[0,'7'],[7,'7']],s:'Khung để ứng tác blues, giọng A: Ngựa Ô Thương Nhớ, Tùy Hứng Ngựa Ô. Pentatonic thứ trên hợp âm 7 trưởng là màu blues.'},
+ {id:'p26',n:'6m – 1 – 6m – 5 (trầm tự sự)',key:0,ch:[[9,'m'],[0,''],[9,'m'],[7,'']],s:'U tối, sâu lắng: Mưa Hồng, Chiều Một Mình Qua Phố.'},
+ {id:'p27',n:'6m – 5 – 6m – 4 (folk rock dũng mãnh)',key:0,ch:[[9,'m'],[7,''],[9,'m'],[5,'']],s:'Dồn dập, khí thế: Đôi Mắt Tình Nhân, Tiếng Trống Mê Linh.'},
  {id:'p8',n:'Vòng giọng thứ 6m – 2m – 5⁷ – 1 – 4 – 7ø – 3⁷ – 6m',key:0,ch:[[9,'m'],[2,'m'],[7,'7'],[0,''],[5,''],[11,'m7b5'],[4,'7'],[9,'m']],s:'Fly Me to the Moon, I Will Survive (Gloria Gaynor), Autumn Leaves.'}
 ];
 const DRILLS=[
@@ -439,7 +510,7 @@ const DRILLS=[
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1'};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -687,6 +758,7 @@ function result(G,el,live){
  const pct=Math.round(st.hit/st.n*100),avg=Math.round(st.cents.reduce((a,b)=>a+b,0)/st.cents.length);
  const key=['best',S.prog,S.key,S.drill].join('.');let best=null;
  try{best=+localStorage.getItem(key)||null;if(live&&st.n>=8&&(!best||pct>best))localStorage.setItem(key,pct)}catch(e){}
+ if(live&&st.n>=8)logAdd({k:'Luyện nốt',bai:`${d.n} · ${prog().n.split(' (')[0]} · ${pcn(+S.key)}`,bpm:+S.bpm,sc:pct,m:avg,note:`${st.hit}/${st.n} nốt đúng, lệch cao độ TB ${avg} cent`});
  const tip=pct>=90?`Rất chắc tay. Thử tăng tempo lên ${+S.bpm+6} nhịp/phút.`:pct>=60?'Ổn rồi. Luyện thêm ở tempo này cho tới khi đạt 90%.':`Hơi khó ở tempo này. Thử giảm xuống ${Math.max(40,S.bpm-8)} nhịp/phút hoặc 8 phách mỗi hợp âm.`;
  const seqDone=d.mode==='seq'?Object.keys(G.done).length:null;
  const rows=G.chords.map((c,i)=>{const p=G.per[i],t=p.h+p.m,v=t?Math.round(p.h/t*100):null;return `<div><b>${c.name}</b><span class="bar"><i style="width:${v||0}%"></i></span><span>${v==null?'–':v+'%'}</span></div>`}).join('');
@@ -723,6 +795,7 @@ function listen(){
  const sr=A.sampleRate,f=sr>30000?2:1,z=DSP.decim(buf,f);
  const t=A.currentTime-buf.length/sr/2-mic.inLat-outLat();
  const e=mic.tr.push(z,sr/f,t);
+ if(BD)bendFeed(t,mic.tr.lastR,mic.tr.lastLv);
  readout(mic.tr.lastR,mic.tr.lastLv);
  if(e&&!isBleed(e)){
   /* bỏ qua tiếng nhỏ hơn hẳn các nốt anh vừa đánh (tiếng nhạc nền, tiếng ồn) */
@@ -863,7 +936,7 @@ function rStart(){
  ac();if(run)finish();
  const spb=60/S.rbpm,bar=4*spb,t0=A.currentTime+0.3;
  RYB=A.createGain();RYB.connect(MG);
- RY={spb,bar,t0,start:t0+bar,N:S.rlen==='inf'?Infinity:+S.rlen,tol:+S.rtol,nb:-1,nt:t0,rs:[],sub:{},snd:{},hits:[],slots:{},cur:-9,nx:null,mode:S.rmode,gap:S.rgap,bpm:+S.rbpm};
+ RY={spb,bar,t0,start:t0+bar,N:S.rlen==='inf'?Infinity:+S.rlen,tol:+S.rtol,nb:-1,nt:t0,rs:[],sub:{},snd:{},hits:[],slots:{},cur:-9,nx:null,mode:S.rmode,gap:S.rgap,bpm:+S.rbpm,r24:S.r24==='1'};
  Object.assign(OD,{last:-9,pk:0,h:[],tDone:-9});
  RY.timer=setInterval(rTick,25);rTick();
  $('#rstart').textContent='Dừng';$('#rstart').classList.add('stop');$('#rresult').innerHTML='';
@@ -970,6 +1043,8 @@ function rResult(R){
  const weak=subs.filter(s=>s.c>=4).sort((a,b)=>a.p-b.p)[0];if(weak&&weak.p<75&&subs.length>1)tips.push(`Kiểu chia yếu nhất là ${SUBN[weak.n]} (${weak.p}%, lệch ${ms(weak.m)}). Chọn bài "Chỉ ${SUBN[weak.n]}" tập riêng vài phút.`);
  if(pct>=85&&Math.abs(mean)<15)tips.push(R.gap==='0'?`Chắc nhịp rồi. Tăng lên ${R.bpm+4} nhịp/phút, hoặc bật Click tắt xen kẽ.`:`Chắc nhịp kể cả lúc click tắt. Tăng lên ${R.bpm+4} nhịp/phút.`);
  if(!tips.length)tips.push(pct>=60?'Ổn rồi. Tập tiếp ở tempo này cho tới khi đạt 85% đúng nhịp.':`Hơi nhanh so với tay lúc này. Giảm còn ${Math.max(40,R.bpm-6)} nhịp/phút và chọn 2 ô mỗi kiểu chia.`);
+ const RMN={ladder:'Thang chia phách',rand:'Đổi kiểu chia ngẫu nhiên'};
+ if(H.length>=8)logAdd({k:'Nhịp',bai:(RMN[R.mode]||'Chỉ '+SUBN[R.mode])+(R.gap!=='0'?' · click tắt '+R.gap:'')+(R.r24?' · click phách 2 và 4':''),bpm:R.bpm,sc:pct,m:Math.round(mean),note:`lệch TB ${ms(mean)}, độ đều ±${Math.round(sd)} ms`+(reTot?`, vào lại đúng ${reOk}/${reTot}`:'')});
  const key=['rbest',R.mode,R.gap,R.bpm].join('.');let best=null;try{best=+localStorage.getItem(key)||null;if(H.length>=16&&(!best||pct>best))localStorage.setItem(key,pct)}catch(e){}
  el.innerHTML=`<div class="res"><h2>${pct}% lần gảy đúng nhịp</h2>
 <div class="k"><div><b>${lean(mean)}</b><small>lệch trung bình (số âm là vội)</small></div><div><b>±${Math.round(sd)} ms</b><small>độ đều (càng nhỏ càng đều)</small></div><div><b>${early} / ${late}</b><small>lần sớm / lần trễ quá ±${R.tol} ms</small></div>${hg.length?`<div><b>${lean(mG)}</b><small>trong ô click tắt (ô có click: ${ms(mS)})</small></div>`:''}${reTot?`<div><b>${reOk}/${reTot}</b><small>lần vào lại đúng lúc click bật lại</small></div>`:''}<div><b>${H.length}/${tot}</b><small>phách con đã đánh</small></div>${best?`<div><b>${best}%</b><small>kỷ lục trước, cùng bài và tempo</small></div>`:''}</div>
@@ -996,6 +1071,162 @@ function rChart(R){
 $('#rstart').onclick=async()=>{if(RY){rFinish();return}ac();if(!mic&&!micFail)await startMic();if(micFail){$('#rhint').className='wrap hint err';$('#rhint').textContent='Micro chưa mở được nên trang chỉ chạy như máy gõ nhịp, chưa chấm được. Mở trang trong Chrome hoặc Safari và cho phép dùng micro.'}rStart()};
 ['rmode','rbpm','rgap','r24','rbpl','rlen','rtol','rtick'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{S[id]=el.value;$('#rbpmv').textContent=S.rbpm;save();rDesc();if(!RY)rIdle()})});
 $('#rbpmv').textContent=S.rbpm;rDesc();rIdle();
+
+/* ---------- sổ tiến độ ---------- */
+const LKEY='chamnot.log';
+function logGet(){try{const L=JSON.parse(localStorage.getItem(LKEY)||'[]');return Array.isArray(L)?L:[]}catch(e){return[]}}
+function logAdd(o){try{const L=logGet();L.push({d:new Date().toISOString(),...o});while(L.length>2000)L.shift();localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtD=iso=>{const d=new Date(iso),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const GOAL={'Nhịp':{t:'Mốc: từ 85% đúng nhịp, lệch trung bình dưới 15 ms',ok:e=>e.sc>=85&&Math.abs(e.m||0)<15},'Bend':{t:'Mốc: từ 80% lần bend trong ±20 cent',ok:e=>e.sc>=80},'Vibrato':{t:'Mốc: từ 80% lần rung đều (chênh dưới 25%)',ok:e=>e.sc>=80},'Luyện nốt':{t:'Mốc: từ 90% nốt đúng thì tăng tempo',ok:e=>e.sc>=90}};
+function logRender(){
+ const L=logGet();
+ $('#lkpi').innerHTML=Object.keys(GOAL).map(k=>{const e=[...L].reverse().find(x=>x.k===k);const g=GOAL[k];
+  return `<div class="${e&&g.ok(e)?'ok':''}"><small>${k}${e?' · '+fmtD(e.d):''}</small><b>${e?e.sc+'%':'–'}</b><small>${e?esc(e.bai)+(e.bpm?' · '+e.bpm+' nhịp/phút':''):'chưa có buổi nào'}</small><br><small>${g.t}${e&&g.ok(e)?' · đạt':''}</small></div>`}).join('');
+ const keys=[...new Set(L.map(e=>e.k+' · '+e.bai))];const sel=$('#lsel'),cur=sel.value;
+ sel.innerHTML=keys.length?keys.map(k=>`<option>${esc(k)}</option>`).join(''):'<option>Chưa có dữ liệu</option>';
+ if(keys.includes(cur))sel.value=cur;else if(keys.length)sel.value=keys[keys.length-1];
+ lChart();
+ $('#ltab').innerHTML='<tr><th>Ngày giờ</th><th>Mảng</th><th>Bài</th><th class="n">Tempo</th><th class="n">Điểm</th><th>Ghi chú</th></tr>'+[...L].reverse().slice(0,150).map(e=>`<tr><td>${fmtD(e.d)}</td><td>${esc(e.k)}</td><td>${esc(e.bai)}</td><td class="n">${e.bpm||''}</td><td class="n">${e.sc}%</td><td>${esc(e.note)}</td></tr>`).join('');
+}
+function lChart(){
+ const L=logGet(),k=$('#lsel').value,E=L.filter(e=>e.k+' · '+e.bai===k);
+ if(E.length<2){$('#lchart').innerHTML=`<p class="note">${E.length?'Cần ít nhất 2 buổi của bài này để vẽ biểu đồ.':''}</p>`;return}
+ const W2=760,H2=200,Lm=44,R=12,T=12,B=28,n=E.length,x=i=>Lm+(W2-Lm-R)*(n===1?0.5:i/(n-1)),y=v=>T+(H2-T-B)*(1-v/100);
+ let s=`<svg class="rchart" viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Điểm qua các buổi của bài ${esc(k)}">`;
+ [0,50,100].forEach(v=>{s+=`<line x1="${Lm}" x2="${W2-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`});
+ s+=`<path d="${E.map((e,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(e.sc).toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+ E.forEach((e,i)=>{s+=`<circle cx="${x(i)}" cy="${y(e.sc)}" r="4" fill="var(--acc)"><title>${fmtD(e.d)} · ${e.sc}%${e.bpm?' · '+e.bpm+' nhịp/phút':''}</title></circle>`});
+ s+=`<text x="${Lm}" y="${H2-8}">${fmtD(E[0].d)}</text><text x="${W2-R}" y="${H2-8}" text-anchor="end">${fmtD(E[n-1].d)}</text></svg>`;
+ $('#lchart').innerHTML=s+'<p class="note">Chạm vào một chấm để xem ngày, điểm và tempo của buổi đó.</p>';
+}
+$('#lsel').addEventListener('input',lChart);
+$('#lcsv').onclick=()=>{const L=logGet(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\ufeff'+['Ngày giờ,Mảng,Bài,Tempo,Điểm (%),Lệch trung bình,Ghi chú',...L.map(e=>[new Date(e.d).toLocaleString('vi-VN'),e.k,e.bai,e.bpm||'',e.sc,e.m??'',e.note].map(q).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='cham-not-tien-do.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#lclr').onclick=()=>{if(confirm('Xóa toàn bộ sổ tiến độ trên máy này? Nên Xuất CSV trước.')){try{localStorage.removeItem(LKEY)}catch(e){}logRender()}};
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='progress')logRender()}));
+
+/* ---------- bend & vibrato ---------- */
+let BD=null;
+const BMODE={'1':{k:1,v:false,n:'Bend nửa cung'},'2':{k:2,v:false,n:'Bend 1 cung'},'3':{k:3,v:false,n:'Bend 1 cung rưỡi'},'2v':{k:2,v:true,n:'Bend 1 cung + vibrato'},'v':{k:0,v:true,n:'Nốt giữ'}};
+function bCfg(){const m=BMODE[S.bmode]||BMODE['1'],st=+S.bstr,fr=+S.bfret,base=OPEN[st]+fr;return{...m,st,fr,base,tgt:base+m.k}}
+function bDesc(){
+ const c=bCfg();
+ $('#bTitle').textContent=c.k?`Dây ${c.st+1} phím ${c.fr}: bấm ${mname(c.base)}, đẩy lên ${mname(c.tgt)}`:`Dây ${c.st+1} phím ${c.fr}: giữ ${mname(c.base)} và rung`;
+ $('#bplay').textContent=`Nghe ${mname(c.tgt)}`;
+ let t=c.k?`Nốt đích ${mname(c.tgt)} cao hơn nốt bấm ${c.k===1?'nửa cung':c.k===2?'1 cung':'1 cung rưỡi'}, bằng nốt ở phím ${c.fr+c.k} cùng dây. Trước khi bend, đàn thẳng nốt ở phím ${c.fr+c.k} hoặc bấm Nghe để tai nhớ cao độ. Đạt khi chỗ giữ của bend nằm trong ±20 cent so với nốt đích.`
+  :'Giữ nốt, rung đều 4–7 lần mỗi giây. Trang đo tốc độ rung, độ rộng (cent) và độ đều. Các lần rung chênh nhau dưới 25% là đều. Mẹo: rung theo móc kép ở 60 nhịp/phút là đúng 4 lần mỗi giây.';
+ if(c.k&&c.v)t+=' Sau khi tới đỉnh, rung bằng cách hạ dây xuống một chút rồi đẩy lại lên. Đỉnh của mỗi lần rung phải về đúng nốt đích.';
+ $('#bdesc').textContent=t;
+}
+const medOf=a=>{const s=[...a].sort((p,q)=>p-q);return s.length?s[s.length>>1]:0};
+function vibAn(P){
+ if(P.length<10)return null;
+ const v=P.map(p=>p.m*100),n=v.length,d=v.map((x,i)=>{let s=0,c=0;for(let j=Math.max(0,i-6);j<=Math.min(n-1,i+6);j++){s+=v[j];c++}return x-s/c});
+ let ex=[];
+ for(let i=1;i<n-1;i++){const pk=d[i]>d[i-1]&&d[i]>=d[i+1],tr=d[i]<d[i-1]&&d[i]<=d[i+1];if(!pk&&!tr)continue;const e={i,p:pk,v:d[i]};
+  const L=ex[ex.length-1];if(L&&L.p===e.p){if(e.p?e.v>L.v:e.v<L.v)ex[ex.length-1]=e;continue}
+  if(L&&Math.abs(e.v-L.v)<8){continue}ex.push(e)}
+ const pk=ex.filter(e=>e.p);if(pk.length<2)return{n:pk.length};
+ const ws=[];for(let j=1;j<ex.length;j++)ws.push(Math.abs(ex[j].v-ex[j-1].v));
+ const mw=avgOf(ws),cv=ws.length>1?sdOf(ws)/mw*100:0,rate=(pk.length-1)/(P[pk[pk.length-1].i].t-P[pk[0].i].t);
+ return{n:pk.length,rate,w:mw,cv,top:medOf(pk.map(e=>P[e.i].m))};
+}
+function bClose(){
+ const B=BD,seg=B.seg;B.seg=null;B.lastM=null;if(!seg)return;
+ const P=seg.pts;if(P.length<8||P[P.length-1].t-P[0].t<0.25)return;
+ const c=B.c,sm=P.map((p,i)=>({t:p.t,m:medOf([P[Math.max(0,i-1)].m,p.m,P[Math.min(P.length-1,i+1)].m])}));
+ let a;
+ if(c.k){
+  const base=medOf(sm.slice(0,4).map(p=>p.m));
+  if(Math.abs(base-c.base)>0.6)a={cls:'skip',txt:`bắt đầu ở ${mname(Math.round(base))}, không phải ${mname(c.base)}`};
+  else{
+   const thr=c.base+0.6*c.k,i0=sm.findIndex(p=>p.m>=thr);
+   if(i0<0){const pk=Math.max(...sm.map(p=>p.m)),err=(pk-c.tgt)*100;a={cls:'under',err,txt:`chưa tới, thiếu ${Math.round(-err)} cent`}}
+   else{
+    const H=sm.slice(i0).filter(p=>p.m>=thr),hd=H.length?H[H.length-1].t-H[0].t:0,rise=(sm[i0].t-sm[0].t)*1000;
+    const vib=c.v?vibAn(H):null,top=vib&&vib.n>=2?vib.top:medOf(H.map(p=>p.m)),err=(top-c.tgt)*100;
+    let cls=Math.abs(err)<=20?'ok':err<0?'under':'over';if(c.v&&cls==='ok'&&!(vib&&vib.n>=3))cls='under';
+    let txt=`${err>0?'+':''}${Math.round(err)} cent`+(hd<0.3?', giữ quá ngắn':'')+`, lên mất ${Math.round(rise)} ms`;
+    if(c.v)txt+=vib&&vib.n>=3?`, rung ${vib.rate.toFixed(1)} lần/s, rộng ${Math.round(vib.w)} cent, chênh ${Math.round(vib.cv)}%`:', chưa thấy rung';
+    a={cls,err,rise,vib,hd,txt};
+   }
+  }
+ }else{
+  const H=sm.filter(p=>p.t-sm[0].t>=0.1),dur=H.length?H[H.length-1].t-H[0].t:0;
+  if(dur<0.6)a={cls:'skip',txt:'giữ chưa đủ 0,6 giây'};
+  else{const vib=vibAn(H);
+   if(!vib||vib.n<3)a={cls:'under',txt:'chưa thấy rung đều (cần ít nhất 3 lần rung)'};
+   else{const ok=vib.cv<25&&vib.rate>=3.5&&vib.rate<=8&&vib.w>=10;
+    a={cls:ok?'ok':'under',vib,txt:`${mname(Math.round(medOf(H.map(p=>p.m))))}: rung ${vib.rate.toFixed(1)} lần/s, rộng ${Math.round(vib.w)} cent, chênh ${Math.round(vib.cv)}%`+(vib.rate<3.5?', hơi chậm':vib.rate>8?', quá nhanh':'')+(vib.w<10?', quá hẹp':'')+(vib.cv>=25?', chưa đều':'')}}}
+ }
+ B.att.push(a);bScore();
+ const sp=document.createElement('span');sp.className=a.cls==='ok'?'ok':a.cls==='under'?'off':a.cls==='over'?'bad':'';
+ sp.textContent=`${B.att.length}. ${a.cls==='ok'?'Đạt':a.cls==='under'?(c.k?'Thiếu':'Chưa đạt'):a.cls==='over'?'Quá':'Bỏ qua'}: ${a.txt}`;
+ const l=$('#blist');l.prepend(sp);while(l.children.length>12)l.lastChild.remove();
+}
+function bScore(){const G=BD?BD.att.filter(a=>a.cls!=='skip'):[];if(!G.length){$('#bsc').textContent='–';$('#bscd').textContent=mic?'chưa có lần nào':'chưa bật micro';return}
+ const ok=G.filter(a=>a.cls==='ok').length;$('#bsc').textContent=Math.round(ok/G.length*100)+'%';$('#bscd').textContent=`${ok}/${G.length} lần đạt`}
+function bendFeed(t,r,lv){
+ const B=BD;let m=r&&r.p>0.8&&lv>0.004?DSP.toMidi(r.f):null;
+ if(m!=null&&B.lastM!=null&&Math.abs(m-B.lastM)>5)m=null;
+ B.trace.push({t,m});while(B.trace.length&&B.trace[0].t<t-4)B.trace.shift();
+ if(m!=null){
+  const re=B.seg&&lv>B.plv*1.8&&lv>0.01&&t-B.seg.t0>0.25;
+  if(B.seg&&(t-B.seg.lt>0.12||re))bClose();
+  if(!B.seg)B.seg={t0:t,pts:[]};
+  B.seg.pts.push({t,m});B.seg.lt=t;B.lastM=m;
+  const c=B.c,ref=c.k?c.tgt:Math.round(m),ce=(m-ref)*100;
+  $('#bnow').textContent=(ce>0?'+':'')+Math.round(ce)+' cent';$('#bnc').textContent=c.k?`${mname(Math.round(m))} so với ${mname(c.tgt)}`:`quanh ${mname(Math.round(m))}`;
+  $('#bneedle').style.left=`calc(${Math.max(0,Math.min(100,50+ce/2))}% - 2px)`;
+ }else if(B.seg&&t-B.seg.lt>0.12)bClose();
+ B.plv=lv;
+}
+let bLast=0;
+function bFrame(){
+ requestAnimationFrame(bFrame);
+ const B=BD;if(!B||!A||$('#bend').hidden)return;const now=performance.now();if(now-bLast<50)return;bLast=now;
+ const c=B.c,tn=A.currentTime,W2=760,H2=240,L=70,R=10,T=10,Bt=22;
+ let lo,hi;if(c.k){lo=c.base-0.6;hi=c.tgt+0.6}else{const ms=B.trace.filter(p=>p.m!=null).map(p=>p.m),mid=ms.length?medOf(ms):c.base;lo=mid-1;hi=mid+1}
+ const x=t=>L+(W2-L-R)*(1-(tn-t)/4),y=m=>T+(H2-T-Bt)*(1-(Math.max(lo,Math.min(hi,m))-lo)/(hi-lo));
+ let s='';
+ if(c.k){s+=`<rect x="${L}" y="${y(c.tgt+0.2)}" width="${W2-L-R}" height="${y(c.tgt-0.2)-y(c.tgt+0.2)}" fill="var(--ok)" opacity=".25"/>`;
+  s+=`<line x1="${L}" x2="${W2-R}" y1="${y(c.tgt)}" y2="${y(c.tgt)}" stroke="var(--ok)" stroke-width="2"/><text x="${L-6}" y="${y(c.tgt)+4}" text-anchor="end" style="fill:var(--bone)">đích ${mname(c.tgt)}</text>`;
+  s+=`<line x1="${L}" x2="${W2-R}" y1="${y(c.base)}" y2="${y(c.base)}" stroke="var(--bone)" stroke-dasharray="5 5" opacity=".6"/><text x="${L-6}" y="${y(c.base)+4}" text-anchor="end" style="fill:var(--bone)">bấm ${mname(c.base)}</text>`}
+ else{for(let m=Math.ceil(lo);m<=hi;m++)s+=`<line x1="${L}" x2="${W2-R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--bone)" stroke-dasharray="5 5" opacity=".5"/><text x="${L-6}" y="${y(m)+4}" text-anchor="end" style="fill:var(--bone)">${mname(m)}</text>`}
+ let d='',pen=false;B.trace.forEach(p=>{if(p.m==null){pen=false;return}d+=(pen?'L':'M')+x(p.t).toFixed(1)+','+y(p.m).toFixed(1);pen=true});
+ s+=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
+ $('#btrace').innerHTML=s;
+}
+requestAnimationFrame(bFrame);
+function bResult(B){
+ const G=B.att.filter(a=>a.cls!=='skip'),el=$('#bresult'),c=B.c;
+ if(!G.length){el.innerHTML=`<div class="res"><h2>Chưa có lần nào được chấm</h2><p>${mic?(c.k?`Gảy đúng nốt ${mname(c.base)} ở dây ${c.st+1} phím ${c.fr} rồi bend, giữ ít nhất nửa giây.`:'Giữ nốt ít nhất 0,6 giây và rung.'):'Micro chưa bật. Mở trang trong Chrome hoặc Safari và cho phép dùng micro.'}</p></div>`;return}
+ const ok=G.filter(a=>a.cls==='ok').length,pct=Math.round(ok/G.length*100),errs=G.filter(a=>a.err!=null).map(a=>a.err),me=avgOf(errs);
+ const vs=G.filter(a=>a.vib&&a.vib.n>=3).map(a=>a.vib),rises=G.filter(a=>a.rise).map(a=>a.rise);
+ const tips=[];
+ if(c.k){if(me<-20)tips.push(`Bạn bend thiếu, trung bình ${Math.round(-me)} cent. Đẩy bằng ngón áp út, ngón giữa và ngón trỏ đặt phía sau cùng đẩy. Lực lấy từ xoay cổ tay, không phải từ đầu ngón.`);
+  else if(me>20)tips.push(`Bạn bend quá, trung bình ${Math.round(me)} cent. Đàn nốt ở phím ${c.fr+c.k} trước để tai nhớ cao độ, rồi dừng đẩy đúng lúc nghe trùng.`);
+  if(G.filter(a=>a.hd!=null&&a.hd<0.3).length>G.length/2)tips.push('Nhiều lần chỉ chạm tới đỉnh rồi buông ngay. Giữ ở đỉnh ít nhất nửa giây, vì cảm xúc nằm ở chỗ giữ đó.');}
+ if(vs.length){const cv=avgOf(vs.map(v=>v.cv)),rt=avgOf(vs.map(v=>v.rate));if(cv>=25)tips.push(`Rung chưa đều (chênh ${Math.round(cv)}%). Rung chậm lại theo metronome: móc kép ở 60 nhịp/phút là 4 lần mỗi giây, đều rồi mới nhanh dần.`);if(rt>8)tips.push('Rung quá nhanh, nghe run tay hơn là hát. Thả lỏng tay, rung chậm lại.')}
+ if(pct>=80&&G.length>=5)tips.push(c.k?'Đạt mốc. Đổi sang dây khác hoặc kiểu bend lớn hơn.':'Đạt mốc. Tập vibrato trên nốt cao ở dây 1 và dây 2, rồi chuyển sang bài bend có vibrato.');
+ if(!tips.length)tips.push('Tập tiếp cho tới khi từ 80% số lần đạt.');
+ el.innerHTML=`<div class="res"><h2>${pct}% lần đạt</h2><div class="k"><div><b>${ok}/${G.length}</b><small>lần đạt</small></div>${errs.length?`<div><b>${me>0?'+':''}${Math.round(me)} cent</b><small>lệch trung bình so với nốt đích (âm là thiếu)</small></div>`:''}${rises.length?`<div><b>${Math.round(avgOf(rises))} ms</b><small>thời gian đẩy lên đỉnh</small></div>`:''}${vs.length?`<div><b>${avgOf(vs.map(v=>v.rate)).toFixed(1)} lần/s</b><small>tốc độ rung</small></div><div><b>${Math.round(avgOf(vs.map(v=>v.cv)))}%</b><small>độ chênh giữa các lần rung</small></div>`:''}</div>${tips.map(t=>`<p>${t}</p>`).join('')}</div>`;
+ if(G.length>=3)logAdd({k:c.k?'Bend':'Vibrato',bai:`${c.n} · dây ${c.st+1} phím ${c.fr}`,sc:pct,m:errs.length?Math.round(me):(vs.length?Math.round(avgOf(vs.map(v=>v.cv))):null),note:`${ok}/${G.length} lần đạt`+(errs.length?`, lệch TB ${Math.round(me)} cent`:'')+(vs.length?`, rung ${avgOf(vs.map(v=>v.rate)).toFixed(1)} lần/s, chênh ${Math.round(avgOf(vs.map(v=>v.cv)))}%`:'')});
+}
+function bStop(){if(!BD)return;const B=BD;if(B.seg)bClose();BD=null;$('#bstart').textContent='Bắt đầu nghe';$('#bstart').classList.remove('stop');['bmode','bstr','bfret'].forEach(id=>$('#'+id).disabled=false);bResult(B)}
+$('#bstart').onclick=async()=>{
+ if(BD){bStop();return}
+ ac();if(!mic&&!micFail)await startMic();
+ if(micFail){$('#bhint').className='wrap hint err';$('#bhint').textContent='Micro chưa mở được. Mở trang trong Chrome hoặc Safari và cho phép dùng micro.';return}
+ BD={c:bCfg(),trace:[],seg:null,att:[],lastM:null,plv:0};$('#blist').innerHTML='';$('#bresult').innerHTML='';bScore();
+ $('#bstart').textContent='Dừng và xem kết quả';$('#bstart').classList.add('stop');['bmode','bstr','bfret'].forEach(id=>$('#'+id).disabled=true);
+};
+$('#bplay').onclick=()=>play(bCfg().tgt);
+$('#bfret').innerHTML=Array.from({length:15},(_,i)=>`<option value="${i+1}">Phím ${i+1}</option>`).join('');
+['bmode','bstr','bfret'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{S[id]=el.value;save();bDesc()})});
+bDesc();
 
 fill();refresh();
 }

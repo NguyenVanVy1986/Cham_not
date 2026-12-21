@@ -43,6 +43,7 @@ label b{color:var(--ink)}
 .hint{color:var(--mut);font-size:14px;margin:0 auto 10px}
 .bnote{font-size:13px;margin:8px 0 0;opacity:.85}
 .bnote b.g{color:#14b86e}.bnote b.y{color:#f2a900}.bnote b.r{color:#ff5a5d}.bnote b.p{color:#ff7ab8}
+#micname{margin-left:auto;opacity:.75;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lvlrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:0 auto 6px}.lvlrow[hidden]{display:none}
 .lvl{flex:1;max-width:240px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
 .tog{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}.tog[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -212,7 +213,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <div class="live"><div class="heard"><span id="hn">–</span><small id="hc">nốt nghe được</small></div><div class="meter" title="Cao độ: trái là non, phải là căng"><i id="needle"></i></div></div>
 <div class="score"><b id="sc">–</b><small id="scd">chưa chấm</small></div>
 </div>
-<div class="wrap lvlrow" id="lvlrow" hidden><span>Mức micro</span><div class="lvl"><i id="lvl"></i></div><small id="lvlmsg"></small></div>
+<div class="wrap lvlrow" id="lvlrow" hidden><span>Mức micro</span><div class="lvl"><i id="lvl"></i></div><small id="lvlmsg"></small><small id="micname" title="Micro đang dùng"></small></div>
 <p class="wrap hint" id="hint">Nên đeo tai nghe để micro chỉ nghe tiếng đàn. Lần đầu bấm Bắt đầu, trình duyệt sẽ hỏi quyền dùng micro.</p>
 <div class="board"><div class="wrap">
 <div class="bhead"><span id="bTitle"></span><span class="legend" id="legend"></span></div>
@@ -233,6 +234,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label><span>Dung sai cao độ: <b id="tolv">30</b> cent</span><input type="range" id="tol" min="10" max="50" step="5"></label>
 <label>Nhạc nền<select id="back"><option value="hp">Bật, tôi đeo tai nghe</option><option value="spk">Nhỏ, phát qua loa</option><option value="off">Tắt, chỉ đếm nhịp</option></select></label>
 <label>Tiếng gõ nhịp<select id="click"><option value="1">Bật khi tập</option><option value="2">Luôn bật, kể cả khi dừng</option><option value="0">Tắt</option></select></label>
+<label id="micdevL" hidden>Micro dùng để nghe<select id="micdev"></select></label>
 <label>Độ nhạy micro<select id="sens"><option value="1">Thường (máy tính, micro rời)</option><option value="3">Cao (điện thoại)</option><option value="8">Rất cao (đàn xa máy)</option></select></label>
 <label>Ghi trên nốt<select id="lab"><option value="name">Tên nốt (C D E)</option><option value="solf">Đô Rê Mi</option><option value="deg">Bậc so với hợp âm (1 3 5 b7)</option><option value="fret">Số phím (5 7 8)</option></select></label>
 </div>
@@ -402,6 +404,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <li>Micro chấm nốt đơn. Khi bạn quét cả hợp âm, trang không chấm được từng dây.</li>
 <li>Trang không biết bạn bấm ở dây nào, chỉ nghe cao độ. Vì vậy bài Nối thế chỉ kiểm tra đúng nốt và đúng thứ tự.</li>
 <li>Nhạc nền phát qua loa có thể lọt vào micro và bị chấm nhầm. Đeo tai nghe sẽ chính xác hơn.</li>
+<li>Micro nên dùng: micro trong của điện thoại hoặc laptop, đặt cách lỗ thoát âm khoảng 30 đến 50 cm. Nghe nhạc nền bằng tai nghe có dây loại không micro, hoặc tắt nhạc nền. Tai nghe Bluetooth không hợp: khi trang mở micro, máy chuyển sang micro trên tai nghe, chất lượng thấp và có lọc tiếng ồn làm mất tiếng đàn. Tai nghe có dây kèm micro cũng làm máy nghe bằng micro trên dây tai nghe, nằm xa đàn. Trên máy tính, chọn đúng micro ở mục Micro dùng để nghe trong Cài đặt thêm.</li>
 <li>Trong khung xem của Claude, trình duyệt có thể chặn micro. Khi đó trang vẫn chạy nhạc nền và cần đàn, còn phần chấm dùng tab Chấm bản ghi, hoặc mở tệp trang trong Chrome.</li>
 </ul>
 </div>
@@ -419,7 +422,9 @@ function yin(x,sr,fmin=75,fmax=1400,thr=0.15){
   for(let t=1;t<=tauMax;t++){run+=d[t];d[t]=run>0?d[t]*t/run:1}
   let tau=-1;
   for(let t=tauMin;t<tauMax;t++){if(d[t]<thr){while(t+1<tauMax&&d[t+1]<d[t])t++;tau=t;break}}
-  if(tau<0){let b=tauMin;for(let t=tauMin+1;t<tauMax;t++)if(d[t]<d[b])b=t;if(d[b]>0.35)return null;tau=b}
+  if(tau<0){let b=tauMin;for(let t=tauMin+1;t<tauMax;t++)if(d[t]<d[b])b=t;if(d[b]>0.35)return null;tau=b;
+   /* chọn nhầm chu kỳ gấp đôi (xuống một quãng tám): nếu quanh tau/2 cũng có đáy gần bằng thì lấy tau/2 */
+   for(let q=2;q<=3;q++){const c0=Math.round(tau/q);if(c0<tauMin)break;let bb=c0;for(let t=Math.max(tauMin,c0-2);t<=Math.min(tauMax-1,c0+2);t++)if(d[t]<d[bb])bb=t;if(d[bb]<d[tau]+0.06){tau=bb;break}}}
   const a=d[tau-1],b=d[tau],c=d[tau+1],den=a-2*b+c;
   const sh=den>0?Math.max(-1,Math.min(1,0.5*(a-c)/den)):0;
   return {f:sr/(tau+sh),p:1-b};
@@ -450,11 +455,15 @@ function hpitch(R,sr,F){
 }
 class Tracker{
   constructor(o={}){this.minK=o.minK||3;this.gate=o.gate||0.006;this.reset()}
-  reset(){this.cand=null;this.last=null;this.hist=[0,0];this.onsetT=-9;this.quiet=99;this.silent=true;this.floor=0.002;this.peak=0;this.specs=[];this.pend=null;this.lockT=-9}
+  reset(){this.cand=null;this.last=null;this.hist=[0,0];this.onsetT=-9;this.quiet=99;this.silent=true;this.floor=0.002;this.peak=0;this.specs=[];this.pend=null;this.lockT=-9;this.mins=[];this.blk=null;this.nlv=0;this.nlvT=0}
   push(x,sr,t){
     const lv=rms(x);this.lastLv=lv;
-    this.floor=lv<this.floor?this.floor*0.7+lv*0.3:Math.min(this.floor*1.005,0.01);
-    const gate=Math.max(this.gate,this.floor*2.2)*(this.cand?0.6:1);
+    /* nền ồn = mức nhỏ nhất trong khoảng 3 giây gần nhất. Bản cũ cho nền nhích lên liên tục khi dây còn ngân,
+       đàn vài giây là ngưỡng cao hơn cả tiếng nốt mới nên app thôi nhận nốt. */
+    if(!this.blk||t-this.blk.t>0.25){if(this.blk)this.mins.push(this.blk.m);if(this.mins.length>12)this.mins.shift();this.blk={t,m:lv}}else this.blk.m=Math.min(this.blk.m,lv);
+    this.floor=Math.min(this.blk.m,...this.mins);
+    this.nlv*=Math.pow(0.5,Math.max(0,t-this.nlvT)/2);this.nlvT=t;
+    const gate=Math.max(this.gate,this.nlv>0?Math.max(this.floor*1.5,Math.min(this.floor*2.2,0.45*this.nlv)):this.floor*2.2)*(this.cand?0.6:1);
     const live=lv>this.gate*0.6,r=live?yin(x,sr):null,M=live?spec(x):null;this.lastR=r;
     const prev=this.specs.length?this.specs[this.specs.length-1]:null;
     let flux=0;
@@ -480,7 +489,7 @@ class Tracker{
         }
         if(n!=null||P.k>=4||!M){
           this.pend=null;
-          if(n!=null){out={t:P.t,midi:n,cents:c};this.last={n,t:P.t,end:t};this.peak=lv;this.lockT=t;this.cand={n,t,k:9,cs:[],ps:[],lv,done:true,fresh:false};this.silent=false}
+          if(n!=null){out={t:P.t,midi:n,cents:c};this.nlv=Math.max(this.nlv,lv);this.last={n,t:P.t,end:t};this.peak=lv;this.lockT=t;this.cand={n,t,k:9,cs:[],ps:[],lv,done:true,fresh:false};this.silent=false}
         }
       }
     }
@@ -498,7 +507,7 @@ class Tracker{
         if(cd.n===L.n||(Math.abs(cd.n-L.n)===12&&cd.t-L.t<0.4))return null;
         if(lv<this.peak*0.3||med(cd.ps)<0.9||t-this.lockT<0.12)return null;
       }
-      this.last={n:cd.n,t:cd.t,end:t};this.peak=cd.lv;
+      this.last={n:cd.n,t:cd.t,end:t};this.peak=cd.lv;this.nlv=Math.max(this.nlv,cd.lv);
       return {t:cd.t,midi:cd.n,cents:med(cd.cs.slice(0,6))};
     }
     return null;
@@ -525,7 +534,36 @@ function detectAll(x,sr,step=0.02){
   for(let i=0;i+N<=z.length;i+=hop){const e=tr.push(z.subarray(i,i+N),s,(i+N/2)/s);if(e)ev.push(e)}
   return ev;
 }
-return {decim,rms,yin,toMidi,Tracker,pluck,detectAll,spec,hpitch};
+/* cao độ cho máy lên dây: cửa sổ dài khoảng 1/3 giây, tìm chuỗi bồi âm mạnh nhất trong phổ (các dây khác ngân theo cũng không làm lạc),
+   rồi đo chính xác từ đỉnh của 6 bồi âm đầu. YIN cũ chỉ nhìn 43 ms và bỏ cuộc khi nhiều dây cùng ngân. */
+function tunePitch(x,sr,hint){
+  const f=Math.max(1,Math.round(sr/12000)),z=decim(x,f),s=sr/f;if(z.length<2048)return null;
+  const lv=rms(z),M=spec(z.length>NF?z.subarray(z.length-NF):z);
+  /* hint: nốt vừa gảy mà bộ bắt nốt đã nhận (nó so phổ trước và sau lúc gảy nên không lẫn với dây đang ngân) */
+  let m0=hint,sal=1;if(m0==null){const hp=hpitch(M,s,M);if(!hp||hp.sal<0.12)return null;m0=hp.m;sal=hp.sal}
+  const f0=440*2**((m0-69)/12),bh=s/NF;let num=0,den=0;
+  for(let h=1;h<=6;h++){const fh=h*f0;if(fh>s/2-300)break;const i=Math.round(fh/bh);let k=i;for(let j=i-2;j<=i+2;j++)if(j>1&&j<M.length-1&&M[j]>M[k])k=j;if(k<2||k>=M.length-1)continue;
+    const a=Math.log(M[k-1]+1e-12),b=Math.log(M[k]+1e-12),c=Math.log(M[k+1]+1e-12),dd=a-2*b+c,d=dd<0?0.5*(a-c)/dd:0,fe=(k+d)*bh;
+    if(Math.abs(1200*Math.log2(fe/fh))>(hint!=null?75:60))continue;const w=M[k]/(h*h);num+=w*fe/h;den+=w}
+  if(!den)return hint!=null?tunePitch(x,sr):null;return {f:num/den,p:Math.min(1,0.8+sal),lv};
+}
+/* máy lên dây: giữ nốt đang chỉnh, bỏ các lần đo nhảy quãng tám lẻ tẻ, kim đi mượt */
+class Tune{
+  constructor(){this.h=[];this.n=null;this.c=0;this.miss=0;this.odd=0}
+  push(r,lv){
+    if(!r||r.p<0.85||lv<0.003){if(++this.miss>8){this.h=[];this.n=null;this.odd=0}return this.n==null?null:{n:this.n,c:this.c,m:this.n+this.c/100,hold:true}}
+    this.miss=0;let m=toMidi(r.f);
+    if(this.n!=null){const k=Math.round((m-this.n)/12)*12;if(k&&Math.abs(m-k-this.n)<0.6){if(++this.odd<4)m-=k}else this.odd=0}
+    this.h.push(m);if(this.h.length>7)this.h.shift();
+    const cnt={};for(const x of this.h){const q=Math.round(x);cnt[q]=(cnt[q]||0)+1}
+    let bn=null;for(const q in cnt)if(bn==null||cnt[q]>cnt[bn])bn=+q;
+    if(this.n==null||(bn!==this.n&&cnt[bn]>=3&&(cnt[this.n]||0)<cnt[bn])){const ch=this.n!=null;this.n=bn;if(ch){this.h=this.h.filter(x=>Math.round(x)===bn)}this.c=null}
+    const v=this.h.filter(x=>Math.round(x)===this.n).map(x=>(x-this.n)*100);if(!v.length)return{n:this.n,c:this.c||0,m:this.n+(this.c||0)/100};
+    const tc=med(v);this.c=this.c==null?tc:this.c+0.35*(tc-this.c);
+    return {n:this.n,c:this.c,m:this.n+this.c/100};
+  }
+}
+return {decim,rms,yin,toMidi,Tracker,Tune,tunePitch,pluck,detectAll,spec,hpitch};
 })();
 
 </script>
@@ -601,7 +639,7 @@ const DRILLS=[
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1'};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1',micdev:''};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -995,12 +1033,14 @@ async function startMic(){
  if(mic)return true;ac();
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomd');
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:false}});
-  const src=A.createMediaStreamSource(st),sg=A.createGain(),an=A.createAnalyser(),z=A.createGain();sg.gain.value=+S.sens||3;an.fftSize=2048;z.gain.value=0;src.connect(sg);sg.connect(an);an.connect(z);z.connect(A.destination);
+  const ac0={echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:false};
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:S.micdev?{...ac0,deviceId:{exact:S.micdev}}:ac0})}catch(e){if(!S.micdev||e.name==='NotAllowedError'||e.name==='SecurityError')throw e;S.micdev='';save();st=await navigator.mediaDevices.getUserMedia({audio:ac0})}
+  const src=A.createMediaStreamSource(st),sg=A.createGain(),an=A.createAnalyser(),z=A.createGain();sg.gain.value=+S.sens||3;an.fftSize=16384;z.gain.value=0;src.connect(sg);sg.connect(an);an.connect(z);z.connect(A.destination);
   let inLat=0.02;try{const ts=st.getAudioTracks()[0].getSettings();if(typeof ts.latency==='number'&&ts.latency>=0&&ts.latency<0.3)inLat=ts.latency}catch(e){}
-  mic={st,src,sg,an,inLat,pk:0,buf:new Float32Array(2048),tr:new DSP.Tracker({gate:0.003}),smooth:[]};mic.int=setInterval(listen,20);
+  mic={st,src,sg,an,inLat,pk:0,big:new Float32Array(16384),tr:new DSP.Tracker({gate:0.003}),tune:new DSP.Tune(),hint:null};mic.buf=mic.big.subarray(16384-2048);mic.int=setInterval(listen,20);
+  micList(st);
   $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';$('#lvlrow').hidden=false;
-  $('#tmsg').textContent='Gảy một dây buông và chỉnh khóa cho kim vào giữa.';$('#tstart').hidden=true;
+  $('#tmsg').textContent='Gảy một dây buông, chặn nhẹ các dây khác cho khỏi ngân, rồi chỉnh khóa cho kim vào giữa.';$('#tstart').hidden=true;
   return true;
  }catch(e){
   micFail=true;const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
@@ -1009,8 +1049,16 @@ async function startMic(){
   return false;
  }
 }
+async function micList(st){
+ const el=$('#micdev');if(!el||!navigator.mediaDevices.enumerateDevices)return;
+ try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const cur=st.getAudioTracks()[0].getSettings().deviceId||'';
+  el.innerHTML='<option value="">Micro mặc định của máy</option>'+ds.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=>`<option value="${d.deviceId.replace(/"/g,'')}">${(d.label||'Micro '+(i+1)).replace(/[<&]/g,'')}</option>`).join('');
+  el.value=S.micdev&&[...el.options].some(o=>o.value===S.micdev)?S.micdev:'';$('#micdevL').hidden=ds.length<2;
+  $('#micname').textContent=(st.getAudioTracks()[0].label||'').replace(/[<&]/g,'');
+ }catch(e){}
+}
 function listen(){
- const{an,buf}=mic;an.getFloatTimeDomainData(buf);
+ const{an,big,buf}=mic;an.getFloatTimeDomainData(big);
  if(RY)onsetScan(buf);
  const sr=A.sampleRate,f=sr>30000?2:1,z=DSP.decim(buf,f);
  const t=A.currentTime-buf.length/sr/2-mic.inLat-outLat();
@@ -1019,8 +1067,9 @@ function listen(){
  readout(mic.tr.lastR,mic.tr.lastLv);
  if(e&&!isBleed(e)){
   /* bỏ qua tiếng nhỏ hơn hẳn các nốt anh vừa đánh (tiếng nhạc nền, tiếng ồn) */
-  const lv=mic.tr.lastLv||0,dt=t-(mic.npT||t);mic.np=(mic.np||0)*Math.pow(0.5,Math.max(0,dt)/6);mic.npT=t;
-  if(lv>=0.2*mic.np){mic.np=Math.max(mic.np,lv);onNote(e)}
+  const lv=mic.tr.lastLv||0,dt=t-(mic.npT||t);mic.np=(mic.np||0)*Math.pow(0.5,Math.max(0,dt)/3);mic.npT=t;
+  mic.hint={m:e.midi,t:A.currentTime};
+  if(lv>=0.1*mic.np){mic.np=Math.max(mic.np,lv);onNote(e)}
  }
 }
 let lastRead=0;
@@ -1028,9 +1077,10 @@ function readout(r,lv){
  const now=performance.now();if(now-lastRead<60)return;lastRead=now;
  mic.pk=Math.max(mic.pk*0.985,lv);const db=20*Math.log10(Math.max(lv,1e-6));$('#lvl').style.width=Math.max(0,Math.min(100,(db+60)*2))+'%';
  $('#lvlmsg').textContent=mic.pk<0.006?'rất nhỏ: để máy gần đàn hơn hoặc tăng Độ nhạy micro':'';
- const sm=mic.smooth;if(r&&r.p>0.8&&lv>0.004){sm.push(DSP.toMidi(r.f));if(sm.length>5)sm.shift()}else if(sm.length){sm.shift()}
- if(!sm.length){$('#hn').textContent='–';$('#hc').textContent='nốt nghe được';return}
- const m=[...sm].sort((a,b)=>a-b)[sm.length>>1],n=Math.round(m),c=Math.round((m-n)*100),pos=Math.max(0,Math.min(100,50+c));
+ /* đo cao độ bằng cửa sổ dài 1/3 giây, bám theo nốt vừa gảy, kim đi mượt (xem DSP.tunePitch và DSP.Tune) */
+ const h=mic.hint&&A.currentTime-mic.hint.t<4?mic.hint.m:null,tp=DSP.tunePitch(mic.big,A.sampleRate,h),o=mic.tune.push(tp,tp?tp.lv:0);
+ if(!o){$('#hn').textContent='–';$('#hc').textContent='nốt nghe được';if(!$('#tuner').hidden){$('#tn').textContent='–';$('#tf').textContent='Gảy từng dây buông'}return}
+ const m=o.m,n=o.n,c=Math.round(o.c),pos=Math.max(0,Math.min(100,50+c));
  $('#hn').textContent=mname(n);$('#hc').textContent=(c>0?'+':'')+c+' cent';$('#needle').style.left=`calc(${pos}% - 2px)`;
  if(!$('#tuner').hidden){
   const fq=440*2**((m-69)/12);let si=0;OPEN.forEach((o,i)=>{if(Math.abs(o-m)<Math.abs(OPEN[si]-m))si=i});
@@ -1050,6 +1100,7 @@ async function go(){
 $('#start').onclick=go;
 $('#metro').onclick=()=>{ac();S.click=S.click==='2'?'1':'2';$('#click').value=S.click;save();metroBtn();metroIdle()};
 $('#tstart').onclick=()=>startMic();
+$('#micdev').addEventListener('input',()=>{S.micdev=$('#micdev').value;save();if(mic){try{mic.st.getTracks().forEach(t=>t.stop())}catch(e){}clearInterval(mic.int);mic=null;startMic()}});
 function fill(){
  $('#prog').innerHTML=[...new Set(PROGS.map(p=>p.g||'Vòng hòa âm'))].map(g=>`<optgroup label="${g}">`+PROGS.filter(p=>(p.g||'Vòng hòa âm')===g).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')+'</optgroup>').join('');
  $('#key').innerHTML=KEYS.map(k=>`<option value="${k[1]}">${k[0]} trưởng / ${(k[2]?FL:SH)[(k[1]+9)%12]} thứ</option>`).join('');
@@ -1129,18 +1180,21 @@ function rDesc(){
  $('#rdesc').textContent=t;
 }
 /* nghe thời điểm gảy từ năng lượng tiếng, không cần cao độ */
-const OD={last:-9,floor:0.001,pk:0,h:[],tDone:-9};
+const OD={last:-9,floor:0.001,pk:0,h:[],tDone:-9,mins:[],mb:null};
 function onsetScan(buf){
  const sr=A.sampleRate,B=256,N=buf.length,lat=mic.inLat+outLat(),now=A.currentTime;
  for(let i=0;i+B<=N;i+=B){
   const tb=now-(N-i-B/2)/sr-lat;if(tb<=OD.tDone+1e-4)continue;
   const dt=OD.tDone>0?tb-OD.tDone:0;OD.tDone=tb;
   let s=0;for(let k=i;k<i+B;k++)s+=buf[k]*buf[k];const e=Math.sqrt(s/B);
-  OD.floor=e<OD.floor?OD.floor*0.6+e*0.4:Math.min(OD.floor*1.003,0.02);
+  /* nền ồn = mức nhỏ nhất trong 3 giây gần nhất (bản cũ nhích lên liên tục khi dây ngân nên ngưỡng cao dần) */
+  if(!OD.mb||tb-OD.mb.t>0.25){if(OD.mb){OD.mins.push(OD.mb.m);if(OD.mins.length>12)OD.mins.shift()}OD.mb={t:tb,m:e}}else OD.mb.m=Math.min(OD.mb.m,e);
+  OD.floor=Math.min(OD.mb.m,...OD.mins);
   OD.pk*=Math.pow(0.5,Math.max(0,dt)/2);
-  const lo=OD.h.length?Math.min(...OD.h):e;
-  if(e>Math.max(0.004,OD.floor*4)&&e>lo*1.8&&e>0.18*OD.pk&&tb-OD.last>0.07){OD.last=tb;if(!clickBleed(tb,buf,i,sr))rHit(tb)}
-  OD.pk=Math.max(OD.pk,e);OD.h.push(e);if(OD.h.length>3)OD.h.shift();
+  /* so với mức lớn nhất của 40 ms trước đó: khối 5 ms ngắn hơn một chu kỳ dây trầm nên mức nhấp nhô theo chu kỳ, so với mức nhỏ nhất dễ tưởng là lần gảy mới */
+  const lo=OD.h.length?Math.max(...OD.h):e;
+  if(e>Math.max(0.004,OD.floor*4)&&e>lo*1.5&&e>0.18*OD.pk&&tb-OD.last>0.07){OD.last=tb;if(!clickBleed(tb,buf,i,sr))rHit(tb)}
+  OD.pk=Math.max(OD.pk,e);OD.h.push(e);if(OD.h.length>8)OD.h.shift();
  }
  while(BL.length&&BL[0].t<now-3)BL.shift();
 }

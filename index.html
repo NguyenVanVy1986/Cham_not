@@ -1139,7 +1139,7 @@ async function diagRec(){
 <dt>Micro</dt><dd>${esc(lab)||'không rõ tên'}</dd>
 <dt>Tần số mẫu</dt><dd>${sr} Hz${st.sampleRate&&st.sampleRate!==sr?' (micro '+st.sampleRate+' Hz)':''}</dd>
 <dt>Lọc tiếng vọng</dt><dd>${onoff(st.echoCancellation)}</dd><dt>Lọc ồn</dt><dd>${onoff(st.noiseSuppression)}</dd><dt>Tự chỉnh âm lượng</dt><dd>${onoff(st.autoGainControl)}</dd></dl>
-${gated?`<p class="hint err">Máy đang tự cắt tiếng đàn chỉ sau khoảng 0,1 đến 0,3 giây, và lúc không gảy thì micro im lặng hoàn toàn. Đây là bộ lọc ồn của điện thoại hoặc của tai nghe, nên trang không nghe kịp nốt. Thử lần lượt: rút tai nghe ra để dùng micro của máy, đổi Kiểu thu micro ở trên, rồi bấm Ghi thử lại.</p>`:''}
+${gated?`<p class="hint err">Máy đang tự cắt tiếng đàn chỉ sau khoảng 0,1 đến 0,3 giây, và lúc không gảy thì micro im lặng hoàn toàn. Đây là bộ lọc ồn của điện thoại hoặc của tai nghe, nên trang không nghe kịp nốt. Thử lần lượt: tắt Bluetooth hoặc rút tai nghe ra để dùng micro của máy, đổi Kiểu thu micro ở trên, rồi bấm Ghi thử lại.</p>`:''}
 <div class="acts"><a class="big" id="dsave" download>Tải tệp ghi về</a><button class="ghost" id="dshare" hidden>Gửi tệp</button></div>
 <p class="note">Anh gửi tệp này cho em trong cuộc trò chuyện để em nghe đúng tiếng máy anh thu. Tệp chỉ có tiếng đàn trong 10 giây và các thông số ở trên.</p>`;
  const blob=wavBlob(out,sr,JSON.stringify(info)),name='chamnot-micro-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.wav',url=URL.createObjectURL(blob);

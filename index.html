@@ -181,7 +181,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 </head>
 <body>
 <header><div class="wrap">
-<h1>Chạm Nốt <small class="ver">bản 23/12b</small></h1>
+<h1>Chạm Nốt <small class="ver">bản 23/12c</small></h1>
 <p>Luyện solo và đệm hát ballad trên guitar: xem nốt cần đánh trên từng hợp âm, đàn theo nhạc nền, micro chấm từng nốt bạn đàn và chấm bạn vào nhịp sớm hay trễ.</p>
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="path" class="on" aria-selected="true">Lộ trình</button>
@@ -211,6 +211,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label id="invL" hidden>Thế đảo<select id="inv"><option value="auto">Tự chọn thế gần tay nhất</option><option value="0">Thế gốc (1 – 3 – 5)</option><option value="1">Đảo 1 (3 – 5 – 1)</option><option value="2">Đảo 2 (5 – 1 – 3)</option></select></label>
 <label><span>Tempo: <b id="bpmv">72</b> nhịp/phút</span><input type="range" id="bpm" min="40" max="160" step="2"></label>
 <label>Máy gõ nhịp<button type="button" class="tog" id="metro" aria-pressed="false">Chỉ khi tập</button></label>
+<label>Nhạc nền<select id="back"><option value="off">Tắt, chỉ gõ nhịp (khi phát qua loa điện thoại)</option><option value="hp">Bật, tôi đeo tai nghe có dây</option><option value="spk">Bật nhỏ qua loa (có thể chấm nhầm)</option></select></label>
 </div>
 <div class="wrap"><p class="desc" id="pdesc"></p><p class="desc" id="ddesc"></p></div>
 <div class="wrap go">
@@ -219,7 +220,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <div class="score"><b id="sc">–</b><small id="scd">chưa chấm</small></div>
 </div>
 <div class="wrap lvlrow" id="lvlrow" hidden><span>Mức micro</span><div class="lvl"><i id="lvl"></i></div><small id="lvlmsg"></small><small id="micname" title="Micro đang dùng"></small></div>
-<p class="wrap hint" id="hint">Nên đeo tai nghe để micro chỉ nghe tiếng đàn. Lần đầu bấm Bắt đầu, trình duyệt sẽ hỏi quyền dùng micro.</p>
+<p class="wrap hint" id="hint">Nếu không đeo tai nghe có dây, để Nhạc nền là Tắt: micro sẽ chỉ nghe tiếng đàn và tiếng gõ nhịp, trang tự bỏ qua tiếng gõ. Lần đầu bấm Bắt đầu, trình duyệt sẽ hỏi quyền dùng micro.</p>
 <div class="board"><div class="wrap">
 <div class="bhead"><span id="bTitle"></span><span class="legend" id="legend"></span></div>
 <canvas id="tlc" class="tlc" role="img" aria-label="Dòng tab chạy: các nốt sắp đánh trên 6 dây, vạch đỏ là lúc phải đánh"></canvas>
@@ -237,7 +238,6 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <label>Số vòng lặp<select id="loops"><option value="1">1 vòng</option><option value="2">2 vòng</option><option value="4">4 vòng</option><option value="8">8 vòng</option><option value="inf">Đến khi bấm Dừng</option></select></label>
 <label>Vùng cần đàn<select id="zone"><option value="all">Cả cần đàn</option><option value="1">Thế 1</option><option value="2">Thế 2</option><option value="3">Thế 3</option><option value="4">Thế 4</option><option value="5">Thế 5</option></select></label>
 <label><span>Dung sai cao độ: <b id="tolv">30</b> cent</span><input type="range" id="tol" min="10" max="50" step="5"></label>
-<label>Nhạc nền<select id="back"><option value="hp">Bật, tôi đeo tai nghe</option><option value="spk">Nhỏ, phát qua loa</option><option value="off">Tắt, chỉ đếm nhịp</option></select></label>
 <label>Tiếng gõ nhịp<select id="click"><option value="1">Bật khi tập</option><option value="2">Luôn bật, kể cả khi dừng</option><option value="0">Tắt</option></select></label>
 <label id="micdevL" hidden>Micro dùng để nghe<select id="micdev"></select></label>
 <label>Độ nhạy micro<select id="sens"><option value="1">Thường (máy tính, micro rời)</option><option value="3">Cao (điện thoại)</option><option value="8">Rất cao (đàn xa máy)</option></select></label>
@@ -416,7 +416,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <ul>
 <li>Micro chấm nốt đơn. Khi bạn quét cả hợp âm, trang không chấm được từng dây.</li>
 <li>Trang không biết bạn bấm ở dây nào, chỉ nghe cao độ. Vì vậy bài Nối thế chỉ kiểm tra đúng nốt và đúng thứ tự.</li>
-<li>Nhạc nền phát qua loa có thể lọt vào micro và bị chấm nhầm. Đeo tai nghe sẽ chính xác hơn.</li>
+<li>Nhạc nền phát qua loa có thể lọt vào micro và bị chấm nhầm. Không có tai nghe có dây thì để Nhạc nền là Tắt: tiếng gõ nhịp lọt vào micro thì trang tự bỏ qua.</li>
 <li>Micro nên dùng: micro trong của điện thoại hoặc laptop, đặt cách lỗ thoát âm khoảng 30 đến 50 cm. Nghe nhạc nền bằng tai nghe có dây loại không micro, hoặc tắt nhạc nền. Tai nghe Bluetooth không hợp: khi trang mở micro, máy chuyển sang micro trên tai nghe, chất lượng thấp và có lọc tiếng ồn làm mất tiếng đàn. Tai nghe có dây kèm micro cũng làm máy nghe bằng micro trên dây tai nghe, nằm xa đàn. Trên máy tính, chọn đúng micro ở mục Micro dùng để nghe trong Cài đặt thêm.</li>
 <li>Trong khung xem của Claude, trình duyệt có thể chặn micro. Khi đó trang vẫn chạy nhạc nền và cần đàn, còn phần chấm dùng tab Chấm bản ghi, hoặc mở tệp trang trong Chrome.</li>
 </ul>
@@ -652,7 +652,7 @@ const DRILLS=[
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1',micdev:'',micmode:'raw'};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'off',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1',micdev:'',micmode:'raw'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -806,8 +806,10 @@ function play(m){ac();const t=A.currentTime+0.01;BL.push({pc:m%12,t,until:t+1.4}
 /* tiếng app tự phát (tiếng click, nốt bấm thử) lọt vào micro thì bỏ qua */
 function isBleed(e){
  while(BL.length&&BL[0].t<e.t-3)BL.shift();
- return BL.some(b=>b.hi?(e.midi>=82&&e.t>b.t-0.06&&e.t<b.t+0.15):(((e.midi%12)+12)%12===b.pc&&e.t>b.t-0.06&&e.t<b.until));
+ return BL.some(b=>b.hi?(e.midi>=82&&e.t>b.t-0.06&&e.t<b.t+0.15):!b.bk&&(((e.midi%12)+12)%12===b.pc&&e.t>b.t-0.06&&e.t<b.until));
 }
+/* nốt trùng nốt nhạc nền vừa phát: có thể là tiếng loa lọt vào micro. Không chấm sai những nốt này, và không lấy chúng làm mức to chuẩn */
+function bkMatch(e){const pc=((e.midi%12)+12)%12;return BL.some(b=>b.bk&&b.pc===pc&&e.t>b.t-0.06&&e.t<b.until)}
 
 /* ---------- grading ---------- */
 function newGrade(start,maxOcc,live){
@@ -818,7 +820,7 @@ function grade(G,ev){
  const d=G.d,pc=((ev.midi%12)+12)%12;let occ=0,ci=0;
  if(G.timed){const rel=ev.t-G.start,gs=Math.round(rel/G.sd);if(gs<0)return null;occ=Math.floor(gs/G.spo);const j=gs%G.spo;if(occ>=G.maxOcc||G.tl[gs])return null;
   ci=occ%G.chords.length;const c=G.chords[ci],nt=noteAt(occ,j);if(!nt)return null;const dt=(rel-gs*G.sd)*1000;
-  const ok=pc===nt.pc,offT=ok&&Math.abs(dt)>60,off=ok&&(Math.abs(ev.cents)>G.tol||offT);
+  const ok=pc===nt.pc,offT=ok&&Math.abs(dt)>60,off=ok&&(Math.abs(ev.cents)>G.tol||offT);if(ev.bk&&!ok)return null;
   G.st.n++;if(ok){G.st.hit++;G.per[ci].h++;if(off)G.st.off++;G.td.push(dt)}else{G.st.miss++;G.per[ci].m++}
   G.st.cents.push(Math.abs(ev.cents));G.tl[gs]={cls:ok?(off?'off':'ok'):'bad',dt};
   const g={ev,pc,ci,occ,ok,off,offT,dt,strong:false,exp:[nt.pc],root:c.root};G.log.push(g);return g}
@@ -830,6 +832,7 @@ function grade(G,ev){
  else if(d.mode==='penta'){exp=G.scale;ok=exp.includes(pc);strong=ok&&c.tones.includes(pc)}
  else if(d.mode==='shape'){const sq=shapeSeq(shapePlan()[ci]);if(!sq.length)return null;const k=G.seq[occ]||0,tg=sq[k%sq.length];exp=[tg.midi%12];ok=pc===exp[0];if(ok){G.seq[occ]=k+1;if(k+1>=sq.length)G.done[occ]=1}}
  else{const it=G.line[G.li%G.line.length];exp=[it.midi%12];ok=pc===exp[0];if(ok)G.li++}
+ if(ev.bk&&!ok)return null;
  const off=ok&&Math.abs(ev.cents)>G.tol;
  G.st.n++;if(ok){G.st.hit++;G.per[ci].h++;if(strong)G.st.strong++;if(off)G.st.off++}else{G.st.miss++;G.per[ci].m++}
  G.st.cents.push(Math.abs(ev.cents));
@@ -964,6 +967,8 @@ function sched(b,when){
  if(S.click==='1')click(when,bi===0,RB);
  if(S.back==='off')return;
  const vol=S.back==='spk'?0.22:0.6,v=voicing(c),half=Math.min(R.bpc,2)*R.spb;
+ const mk=(m,t)=>BL.push({bk:1,pc:m%12,t,until:t+0.3});
+ if(bi===0){mk(bassM(c.root),when);v.forEach((m,i)=>mk(m,when+0.012+i*0.024))}else if(bi%2===0)mk(bassM(c.fifth),when);else v.slice(-3).forEach((m,i)=>mk(m,when+i*0.015));
  if(bi===0){tone(bassM(c.root),when,vol*0.9,half,RB);v.forEach((m,i)=>tone(m,when+0.012+i*0.024,vol*0.3,R.dur-0.05,RB))}
  else if(bi%2===0){tone(bassM(c.fifth),when,vol*0.7,half,RB)}
  else v.slice(-3).forEach((m,i)=>tone(m,when+i*0.015,vol*0.14,R.spb*0.9,RB));
@@ -1052,7 +1057,7 @@ async function startMic(){
   let inLat=0.02;try{const ts=st.getAudioTracks()[0].getSettings();if(typeof ts.latency==='number'&&ts.latency>=0&&ts.latency<0.3)inLat=ts.latency}catch(e){}
   mic={st,src,sg,an,inLat,pk:0,big:new Float32Array(16384),tr:new DSP.Tracker({gate:0.003}),tune:new DSP.Tune(),hint:null};mic.buf=mic.big.subarray(16384-2048);mic.int=setInterval(listen,20);
   micList(st);
-  $('#hint').className='wrap hint';$('#hint').textContent='Micro đang nghe. Đeo tai nghe để nhạc nền không lọt vào micro.';$('#lvlrow').hidden=false;
+  $('#hint').className='wrap hint';$('#hint').textContent=S.back==='off'?'Micro đang nghe. Nhạc nền đang tắt, trang chỉ gõ nhịp.':S.back==='hp'?'Micro đang nghe. Nếu nhạc nền phát ra loa điện thoại, micro sẽ nghe lẫn: đổi Nhạc nền thành Tắt.':'Micro đang nghe. Nhạc nền phát nhỏ qua loa nên có thể bị chấm nhầm.';$('#lvlrow').hidden=false;
   $('#tmsg').textContent='Gảy một dây buông, chặn nhẹ các dây khác cho khỏi ngân, rồi chỉnh khóa cho kim vào giữa.';$('#tstart').hidden=true;
   return true;
  }catch(e){
@@ -1081,8 +1086,8 @@ function listen(){
  if(e&&!isBleed(e)){
   /* bỏ qua tiếng nhỏ hơn hẳn các nốt anh vừa đánh (tiếng nhạc nền, tiếng ồn) */
   const lv=mic.tr.lastLv||0,dt=t-(mic.npT||t);mic.np=(mic.np||0)*Math.pow(0.5,Math.max(0,dt)/3);mic.npT=t;
-  mic.hint={m:e.midi,t:A.currentTime};
-  if(lv>=0.1*mic.np){mic.np=Math.max(mic.np,lv);onNote(e)}
+  mic.hint={m:e.midi,t:A.currentTime};e.bk=bkMatch(e);
+  if(lv>=0.1*mic.np){if(!e.bk)mic.np=Math.max(mic.np,lv);onNote(e)}
  }
 }
 let lastRead=0;
@@ -1132,7 +1137,7 @@ async function diagRec(){
  const h20=Math.round(sr*0.02),db=[];for(let i=0;i+h20<=N;i+=h20){let q=0;for(let j=i;j<i+h20;j++)q+=out[j]*out[j];db.push(10*Math.log10(q/h20+1e-12))}
  const fl=[...db].sort((a,b)=>a-b)[Math.floor(db.length*0.2)];let cuts=0;for(let i=0;i+3<db.length;i++)if(db[i]>-60&&db[i]-db[i+3]>25)cuts++;
  const gated=fl<-78&&cuts>0;
- const info={ver:'23/12b',mode:S.micmode,floor:Math.round(fl),cuts,sr,trackSr:st.sampleRate,ch:st.channelCount,ec:st.echoCancellation,agc:st.autoGainControl,ns:st.noiseSuppression,lat:st.latency,mic:lab,sens:g,back:S.back,outLat:outLat(),peak:pk,rms:rm,notes:ev.map(e=>[e.midi,+e.t.toFixed(2),Math.round(e.cents)]),ua:navigator.userAgent};
+ const info={ver:'23/12c',mode:S.micmode,floor:Math.round(fl),cuts,sr,trackSr:st.sampleRate,ch:st.channelCount,ec:st.echoCancellation,agc:st.autoGainControl,ns:st.noiseSuppression,lat:st.latency,mic:lab,sens:g,back:S.back,outLat:outLat(),peak:pk,rms:rm,notes:ev.map(e=>[e.midi,+e.t.toFixed(2),Math.round(e.cents)]),ua:navigator.userAgent};
  const esc=x=>String(x).replace(/[<&>"]/g,'');
  $('#dout').innerHTML=`<dl><dt>Nốt trang nghe ra</dt><dd>${ev.length?ev.map(e=>mname(e.midi)+(Math.abs(e.cents)>20?` (${e.cents>0?'+':''}${Math.round(e.cents)}¢)`:'')).join(', '):'không nghe ra nốt nào'}</dd>
 <dt>Mức to nhất</dt><dd>${(pk*100).toFixed(1)}% ${pk<0.02?'(rất nhỏ)':pk>0.98?'(bị vỡ tiếng, để máy xa đàn hơn)':''}</dd>

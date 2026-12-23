@@ -91,6 +91,11 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .res .acts{display:flex;gap:10px;flex-wrap:wrap}
 .ghost{font:inherit;font-weight:700;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
 .tun{padding:24px 16px 30px;text-align:center}
+.ver{font-size:12px;font-weight:600;opacity:.6;vertical-align:middle}
+.diag{max-width:560px;margin:22px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:16px}
+.diag h3{margin:0 0 6px}.diag p{margin:6px 0}.diag dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0}.diag dt{color:var(--mut)}.diag dd{margin:0}
+.diag a.big{display:inline-block;text-decoration:none}
+.diag .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .tbig span{display:block;font-size:clamp(64px,14vw,110px);font-weight:800;line-height:1}
 .tbig small{color:var(--mut);font-size:16px}
 .tmeter{position:relative;height:16px;border-radius:8px;max-width:520px;margin:22px auto 6px;background:linear-gradient(90deg,var(--bad) 0 30%,var(--warn) 30% 45%,var(--ok) 45% 55%,var(--warn) 55% 70%,var(--bad) 70%)}
@@ -176,7 +181,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 </head>
 <body>
 <header><div class="wrap">
-<h1>Chạm Nốt</h1>
+<h1>Chạm Nốt <small class="ver">bản 23/12</small></h1>
 <p>Luyện solo và đệm hát ballad trên guitar: xem nốt cần đánh trên từng hợp âm, đàn theo nhạc nền, micro chấm từng nốt bạn đàn và chấm bạn vào nhịp sớm hay trễ.</p>
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="path" class="on" aria-selected="true">Lộ trình</button>
@@ -330,6 +335,13 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <button class="big" id="tstart">Bật micro</button>
 <div class="strs" id="strs"></div>
 <p class="note">Chạm vào một dây để nghe nốt chuẩn và chỉnh theo tai.</p>
+<div class="diag">
+<h3>Kiểm tra micro</h3>
+<p>Bấm Ghi thử, rồi gảy chậm từng dây buông từ dây 6 đến dây 1, mỗi dây cách nhau khoảng 1 giây. Trang ghi lại đúng tiếng micro nghe được trong 10 giây, cho biết nghe ra nốt nào, và cho anh tải tệp ghi về để gửi kiểm tra.</p>
+<div class="acts"><button class="big" id="drec">Ghi thử 10 giây</button></div>
+<p id="dmsg" class="note"></p>
+<div id="dout"></div>
+</div>
 </div>
 </section>
 
@@ -1100,6 +1112,44 @@ async function go(){
 $('#start').onclick=go;
 $('#metro').onclick=()=>{ac();S.click=S.click==='2'?'1':'2';$('#click').value=S.click;save();metroBtn();metroIdle()};
 $('#tstart').onclick=()=>startMic();
+/* ---------- ghi thử micro để kiểm tra ---------- */
+let diagBusy=false;
+async function diagRec(){
+ if(diagBusy)return;ac();if(!mic&&!micFail)await startMic();if(!mic){$('#dmsg').textContent='Micro chưa mở được nên chưa ghi được.';return}
+ diagBusy=true;$('#dout').innerHTML='';const sr=A.sampleRate,N=Math.round(sr*10),out=new Float32Array(N);let k=0;
+ const sp=A.createScriptProcessor(4096,1,1),z=A.createGain();z.gain.value=0;mic.src.connect(sp);sp.connect(z);z.connect(A.destination);
+ $('#drec').disabled=true;const t0=performance.now();const tick=setInterval(()=>{$('#dmsg').textContent='Đang ghi… còn '+Math.max(0,Math.ceil(10-(performance.now()-t0)/1000))+' giây. Gảy chậm từng dây buông.'},250);
+ await new Promise(res=>{sp.onaudioprocess=e=>{if(k>=N)return;const d=e.inputBuffer.getChannelData(0),n=Math.min(d.length,N-k);out.set(d.subarray(0,n),k);k+=n;if(k>=N)res()}});
+ clearInterval(tick);try{mic.src.disconnect(sp)}catch(e){}sp.disconnect();z.disconnect();sp.onaudioprocess=null;
+ let pk=0,ss=0;for(let i=0;i<N;i++){const v=Math.abs(out[i]);if(v>pk)pk=v;ss+=v*v}const rm=Math.sqrt(ss/N);
+ const g=+S.sens||3,sc=new Float32Array(N);for(let i=0;i<N;i++)sc[i]=out[i]*g;
+ const ev=DSP.detectAll(sc,sr);
+ let st={};try{st=mic.st.getAudioTracks()[0].getSettings()||{}}catch(e){}
+ const lab=(()=>{try{return mic.st.getAudioTracks()[0].label||''}catch(e){return ''}})();
+ const onoff=v=>v===true?'bật':v===false?'tắt':'không rõ';
+ const info={ver:'23/12',sr,trackSr:st.sampleRate,ch:st.channelCount,ec:st.echoCancellation,agc:st.autoGainControl,ns:st.noiseSuppression,lat:st.latency,mic:lab,sens:g,back:S.back,outLat:outLat(),peak:pk,rms:rm,notes:ev.map(e=>[e.midi,+e.t.toFixed(2),Math.round(e.cents)]),ua:navigator.userAgent};
+ const esc=x=>String(x).replace(/[<&>"]/g,'');
+ $('#dout').innerHTML=`<dl><dt>Nốt trang nghe ra</dt><dd>${ev.length?ev.map(e=>mname(e.midi)+(Math.abs(e.cents)>20?` (${e.cents>0?'+':''}${Math.round(e.cents)}¢)`:'')).join(', '):'không nghe ra nốt nào'}</dd>
+<dt>Mức to nhất</dt><dd>${(pk*100).toFixed(1)}% ${pk<0.02?'(rất nhỏ)':pk>0.98?'(bị vỡ tiếng, để máy xa đàn hơn)':''}</dd>
+<dt>Micro</dt><dd>${esc(lab)||'không rõ tên'}</dd>
+<dt>Tần số mẫu</dt><dd>${sr} Hz${st.sampleRate&&st.sampleRate!==sr?' (micro '+st.sampleRate+' Hz)':''}</dd>
+<dt>Lọc tiếng vọng</dt><dd>${onoff(st.echoCancellation)}</dd><dt>Lọc ồn</dt><dd>${onoff(st.noiseSuppression)}</dd><dt>Tự chỉnh âm lượng</dt><dd>${onoff(st.autoGainControl)}</dd></dl>
+<div class="acts"><a class="big" id="dsave" download>Tải tệp ghi về</a><button class="ghost" id="dshare" hidden>Gửi tệp</button></div>
+<p class="note">Anh gửi tệp này cho em trong cuộc trò chuyện để em nghe đúng tiếng máy anh thu. Tệp chỉ có tiếng đàn trong 10 giây và các thông số ở trên.</p>`;
+ const blob=wavBlob(out,sr,JSON.stringify(info)),name='chamnot-micro-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.wav',url=URL.createObjectURL(blob);
+ const a=$('#dsave');a.href=url;a.download=name;
+ try{const f=new File([blob],name,{type:'audio/wav'});if(navigator.canShare&&navigator.canShare({files:[f]})){const b=$('#dshare');b.hidden=false;b.onclick=()=>navigator.share({files:[f],title:'Chạm Nốt: ghi thử micro'}).catch(()=>{})}}catch(e){}
+ $('#dmsg').textContent='Ghi xong.';$('#drec').disabled=false;diagBusy=false;
+}
+function wavBlob(x,sr,cmt){
+ const enc=new TextEncoder(),c=enc.encode(cmt);const cl=c.length+(c.length&1),info=4+8+cl,n=x.length,data=n*2;
+ const b=new ArrayBuffer(44+8+info+data),v=new DataView(b);let o=0;const W=t=>{for(let i=0;i<4;i++)v.setUint8(o++,t.charCodeAt(i))},U32=x=>{v.setUint32(o,x,true);o+=4},U16=x=>{v.setUint16(o,x,true);o+=2};
+ W('RIFF');U32(36+8+info+data);W('WAVE');W('fmt ');U32(16);U16(1);U16(1);U32(sr);U32(sr*2);U16(2);U16(16);
+ W('LIST');U32(info);W('INFO');W('ICMT');U32(c.length);new Uint8Array(b,o,c.length).set(c);o+=cl;
+ W('data');U32(data);for(let i=0;i<n;i++){v.setInt16(o,Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))),true);o+=2}
+ return new Blob([b],{type:'audio/wav'});
+}
+$('#drec').onclick=diagRec;
 $('#micdev').addEventListener('input',()=>{S.micdev=$('#micdev').value;save();if(mic){try{mic.st.getTracks().forEach(t=>t.stop())}catch(e){}clearInterval(mic.int);mic=null;startMic()}});
 function fill(){
  $('#prog').innerHTML=[...new Set(PROGS.map(p=>p.g||'Vòng hòa âm'))].map(g=>`<optgroup label="${g}">`+PROGS.filter(p=>(p.g||'Vòng hòa âm')===g).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')+'</optgroup>').join('');

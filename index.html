@@ -181,7 +181,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 </head>
 <body>
 <header><div class="wrap">
-<h1>Chạm Nốt <small class="ver">bản 23/12</small></h1>
+<h1>Chạm Nốt <small class="ver">bản 23/12b</small></h1>
 <p>Luyện solo và đệm hát ballad trên guitar: xem nốt cần đánh trên từng hợp âm, đàn theo nhạc nền, micro chấm từng nốt bạn đàn và chấm bạn vào nhịp sớm hay trễ.</p>
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="path" class="on" aria-selected="true">Lộ trình</button>
@@ -338,6 +338,7 @@ input[type=file]{font:inherit;font-size:16px;padding:12px;border:2px dashed var(
 <div class="diag">
 <h3>Kiểm tra micro</h3>
 <p>Bấm Ghi thử, rồi gảy chậm từng dây buông từ dây 6 đến dây 1, mỗi dây cách nhau khoảng 1 giây. Trang ghi lại đúng tiếng micro nghe được trong 10 giây, cho biết nghe ra nốt nào, và cho anh tải tệp ghi về để gửi kiểm tra.</p>
+<div class="ctl" style="padding:6px 0"><label>Kiểu thu micro<select id="micmode"><option value="raw">Thô, không lọc (nên thử trước)</option><option value="agc">Tự chỉnh âm lượng</option><option value="voice">Như gọi điện (lọc ồn, lọc tiếng vọng)</option></select></label></div>
 <div class="acts"><button class="big" id="drec">Ghi thử 10 giây</button></div>
 <p id="dmsg" class="note"></p>
 <div id="dout"></div>
@@ -651,7 +652,7 @@ const DRILLS=[
  {id:'line',n:'Nối thế pentatonic',mode:'line',g:'Nối các thế pentatonic dọc cần đàn',d:'Đi lên hết thế đang chọn, bước sang thế kế tiếp rồi đi xuống. Vòng hồng là nốt cần đánh tiếp theo.'}
 ];
 const OPEN=[64,59,55,50,45,40],FR=17,GRACE=0.1;
-const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1',micdev:''};
+const DEF={prog:'p1',key:0,drill:'arp',bpm:72,bpc:'4',loops:'4',zone:'all',tol:30,back:'hp',click:'1',lab:'name',sens:'3',rmode:'ladder',rbpm:60,rgap:'0',r24:'0',rbpl:'1',rlen:'32',rtol:'35',rtick:'1',bmode:'1',bstr:'2',bfret:'7',sset:'234',inv:'auto',tl:'1',tnpb:'1',micdev:'',micmode:'raw'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('chamnot.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chamnot.v1',JSON.stringify(S))}catch(e){}};
 const prog=()=>PROGS.find(p=>p.id===S.prog)||PROGS[0];
@@ -1045,7 +1046,7 @@ async function startMic(){
  if(mic)return true;ac();
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomd');
-  const ac0={echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:false};
+  const mm=S.micmode||'raw',ac0=mm==='voice'?{echoCancellation:true,noiseSuppression:true,autoGainControl:true}:{echoCancellation:S.back==='spk',noiseSuppression:false,autoGainControl:mm==='agc',voiceIsolation:false};
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:S.micdev?{...ac0,deviceId:{exact:S.micdev}}:ac0})}catch(e){if(!S.micdev||e.name==='NotAllowedError'||e.name==='SecurityError')throw e;S.micdev='';save();st=await navigator.mediaDevices.getUserMedia({audio:ac0})}
   const src=A.createMediaStreamSource(st),sg=A.createGain(),an=A.createAnalyser(),z=A.createGain();sg.gain.value=+S.sens||3;an.fftSize=16384;z.gain.value=0;src.connect(sg);sg.connect(an);an.connect(z);z.connect(A.destination);
   let inLat=0.02;try{const ts=st.getAudioTracks()[0].getSettings();if(typeof ts.latency==='number'&&ts.latency>=0&&ts.latency<0.3)inLat=ts.latency}catch(e){}
@@ -1127,13 +1128,18 @@ async function diagRec(){
  let st={};try{st=mic.st.getAudioTracks()[0].getSettings()||{}}catch(e){}
  const lab=(()=>{try{return mic.st.getAudioTracks()[0].label||''}catch(e){return ''}})();
  const onoff=v=>v===true?'bật':v===false?'tắt':'không rõ';
- const info={ver:'23/12',sr,trackSr:st.sampleRate,ch:st.channelCount,ec:st.echoCancellation,agc:st.autoGainControl,ns:st.noiseSuppression,lat:st.latency,mic:lab,sens:g,back:S.back,outLat:outLat(),peak:pk,rms:rm,notes:ev.map(e=>[e.midi,+e.t.toFixed(2),Math.round(e.cents)]),ua:navigator.userAgent};
+ /* điện thoại tự cắt tiếng: nền im lặng tuyệt đối và tiếng đàn tụt mạnh ngay sau khi gảy */
+ const h20=Math.round(sr*0.02),db=[];for(let i=0;i+h20<=N;i+=h20){let q=0;for(let j=i;j<i+h20;j++)q+=out[j]*out[j];db.push(10*Math.log10(q/h20+1e-12))}
+ const fl=[...db].sort((a,b)=>a-b)[Math.floor(db.length*0.2)];let cuts=0;for(let i=0;i+3<db.length;i++)if(db[i]>-60&&db[i]-db[i+3]>25)cuts++;
+ const gated=fl<-78&&cuts>0;
+ const info={ver:'23/12b',mode:S.micmode,floor:Math.round(fl),cuts,sr,trackSr:st.sampleRate,ch:st.channelCount,ec:st.echoCancellation,agc:st.autoGainControl,ns:st.noiseSuppression,lat:st.latency,mic:lab,sens:g,back:S.back,outLat:outLat(),peak:pk,rms:rm,notes:ev.map(e=>[e.midi,+e.t.toFixed(2),Math.round(e.cents)]),ua:navigator.userAgent};
  const esc=x=>String(x).replace(/[<&>"]/g,'');
  $('#dout').innerHTML=`<dl><dt>Nốt trang nghe ra</dt><dd>${ev.length?ev.map(e=>mname(e.midi)+(Math.abs(e.cents)>20?` (${e.cents>0?'+':''}${Math.round(e.cents)}¢)`:'')).join(', '):'không nghe ra nốt nào'}</dd>
 <dt>Mức to nhất</dt><dd>${(pk*100).toFixed(1)}% ${pk<0.02?'(rất nhỏ)':pk>0.98?'(bị vỡ tiếng, để máy xa đàn hơn)':''}</dd>
 <dt>Micro</dt><dd>${esc(lab)||'không rõ tên'}</dd>
 <dt>Tần số mẫu</dt><dd>${sr} Hz${st.sampleRate&&st.sampleRate!==sr?' (micro '+st.sampleRate+' Hz)':''}</dd>
 <dt>Lọc tiếng vọng</dt><dd>${onoff(st.echoCancellation)}</dd><dt>Lọc ồn</dt><dd>${onoff(st.noiseSuppression)}</dd><dt>Tự chỉnh âm lượng</dt><dd>${onoff(st.autoGainControl)}</dd></dl>
+${gated?`<p class="hint err">Máy đang tự cắt tiếng đàn chỉ sau khoảng 0,1 đến 0,3 giây, và lúc không gảy thì micro im lặng hoàn toàn. Đây là bộ lọc ồn của điện thoại hoặc của tai nghe, nên trang không nghe kịp nốt. Thử lần lượt: rút tai nghe ra để dùng micro của máy, đổi Kiểu thu micro ở trên, rồi bấm Ghi thử lại.</p>`:''}
 <div class="acts"><a class="big" id="dsave" download>Tải tệp ghi về</a><button class="ghost" id="dshare" hidden>Gửi tệp</button></div>
 <p class="note">Anh gửi tệp này cho em trong cuộc trò chuyện để em nghe đúng tiếng máy anh thu. Tệp chỉ có tiếng đàn trong 10 giây và các thông số ở trên.</p>`;
  const blob=wavBlob(out,sr,JSON.stringify(info)),name='chamnot-micro-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.wav',url=URL.createObjectURL(blob);
@@ -1150,6 +1156,8 @@ function wavBlob(x,sr,cmt){
  return new Blob([b],{type:'audio/wav'});
 }
 $('#drec').onclick=diagRec;
+$('#micmode').value=S.micmode||'raw';
+$('#micmode').addEventListener('input',()=>{S.micmode=$('#micmode').value;save();if(mic){try{mic.st.getTracks().forEach(t=>t.stop())}catch(e){}clearInterval(mic.int);mic=null;startMic()}});
 $('#micdev').addEventListener('input',()=>{S.micdev=$('#micdev').value;save();if(mic){try{mic.st.getTracks().forEach(t=>t.stop())}catch(e){}clearInterval(mic.int);mic=null;startMic()}});
 function fill(){
  $('#prog').innerHTML=[...new Set(PROGS.map(p=>p.g||'Vòng hòa âm'))].map(g=>`<optgroup label="${g}">`+PROGS.filter(p=>(p.g||'Vòng hòa âm')===g).map(p=>`<option value="${p.id}">${p.n}</option>`).join('')+'</optgroup>').join('');
